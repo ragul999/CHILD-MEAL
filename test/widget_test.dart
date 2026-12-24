@@ -9,10 +9,12 @@ import 'package:child_meal_planner/data/models/age_category.dart';
 import 'package:child_meal_planner/data/models/allergen.dart';
 import 'package:child_meal_planner/data/models/food_category.dart';
 import 'package:child_meal_planner/data/models/food.dart';
+import 'package:child_meal_planner/data/models/breakfast_recipe.dart';
 import 'package:child_meal_planner/data/repositories/auth_repository.dart';
 import 'package:child_meal_planner/data/repositories/child_profile_repository.dart';
 import 'package:child_meal_planner/data/repositories/growth_repository.dart';
 import 'package:child_meal_planner/data/repositories/food_database.dart';
+import 'package:child_meal_planner/data/repositories/indian_breakfast_database.dart';
 import 'package:child_meal_planner/data/repositories/onboarding_repository.dart';
 import 'package:child_meal_planner/features/auth/auth_screen.dart';
 import 'package:child_meal_planner/features/home/dashboard_screen.dart';
@@ -358,5 +360,38 @@ void main() {
     expect(restored.category, original.category);
     expect(restored.allergens, original.allergens);
     expect(restored.nutrition.calories, original.nutrition.calories);
+  });
+
+  test('Indian breakfast database contains at least 20 recipes', () {
+    expect(IndianBreakfastDatabase.recipes.length, greaterThanOrEqualTo(20));
+  });
+
+  test('Indian breakfast database includes requested recipes', () {
+    const database = IndianBreakfastDatabase();
+    expect(database.findById('rava-idli'), isNotNull);
+    expect(database.findById('masala-dosa'), isNotNull);
+    expect(database.findById('vegetable-upma'), isNotNull);
+    expect(database.findById('apple-oats-bowl'), isNotNull);
+    expect(database.findById('tropical-fruit-bowl'), isNotNull);
+  });
+
+  test('breakfast recipes include ingredients and instructions', () {
+    const database = IndianBreakfastDatabase();
+    final recipe = database.findById('rava-idli')!;
+
+    expect(recipe.ingredients, isNotEmpty);
+    expect(recipe.instructions, isNotEmpty);
+    expect(recipe.instructions.every((step) => step.trim().isNotEmpty), isTrue);
+    expect(recipe.prepMinutes, greaterThan(0));
+  });
+
+  test('breakfast recipe JSON round trip preserves instructions', () {
+    const database = IndianBreakfastDatabase();
+    final original = database.findById('moong-dosa')!;
+    final restored = BreakfastRecipe.fromJson(original.toJson());
+
+    expect(restored.name, original.name);
+    expect(restored.ingredients, original.ingredients);
+    expect(restored.instructions, original.instructions);
   });
 }
