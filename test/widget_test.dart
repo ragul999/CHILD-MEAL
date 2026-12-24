@@ -6,9 +6,13 @@ import 'package:child_meal_planner/core/widgets/healthy_food_illustration.dart';
 import 'package:child_meal_planner/data/models/meal.dart';
 import 'package:child_meal_planner/data/models/child_profile.dart';
 import 'package:child_meal_planner/data/models/age_category.dart';
+import 'package:child_meal_planner/data/models/allergen.dart';
+import 'package:child_meal_planner/data/models/food_category.dart';
+import 'package:child_meal_planner/data/models/food.dart';
 import 'package:child_meal_planner/data/repositories/auth_repository.dart';
 import 'package:child_meal_planner/data/repositories/child_profile_repository.dart';
 import 'package:child_meal_planner/data/repositories/growth_repository.dart';
+import 'package:child_meal_planner/data/repositories/food_database.dart';
 import 'package:child_meal_planner/data/repositories/onboarding_repository.dart';
 import 'package:child_meal_planner/features/auth/auth_screen.dart';
 import 'package:child_meal_planner/features/home/dashboard_screen.dart';
@@ -320,5 +324,39 @@ void main() {
     expect(summary.meals, 2);
     expect(summary.completed, 1);
     expect(summary.produce, 3);
+  });
+
+  test('food database covers requested categories', () {
+    const database = FoodDatabase();
+    expect(database.byCategory(FoodCategory.fruits), isNotEmpty);
+    expect(database.byCategory(FoodCategory.vegetables), isNotEmpty);
+    expect(database.byCategory(FoodCategory.cereals), isNotEmpty);
+    expect(database.byCategory(FoodCategory.pulses), isNotEmpty);
+    expect(database.byCategory(FoodCategory.dairy), isNotEmpty);
+    expect(database.byCategory(FoodCategory.protein), isNotEmpty);
+    expect(database.byCategory(FoodCategory.healthyFats), isNotEmpty);
+  });
+
+  test('food database includes allergens and nutrition information', () {
+    const database = FoodDatabase();
+    final milk = database.findById('milk')!;
+    final apple = database.findById('apple')!;
+
+    expect(milk.allergens, contains(Allergen.milk));
+    expect(milk.nutrition.proteinGrams, greaterThan(0));
+    expect(milk.nutrition.calories, greaterThan(0));
+    expect(apple.allergens, isEmpty);
+    expect(apple.nutrition.fiberGrams, greaterThan(0));
+  });
+
+  test('food model JSON round trip preserves database fields', () {
+    const database = FoodDatabase();
+    final original = database.findById('wholewheat-bread')!;
+    final restored = Food.fromJson(original.toJson());
+
+    expect(restored.id, original.id);
+    expect(restored.category, original.category);
+    expect(restored.allergens, original.allergens);
+    expect(restored.nutrition.calories, original.nutrition.calories);
   });
 }
