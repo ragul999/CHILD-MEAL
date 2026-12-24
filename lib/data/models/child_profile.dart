@@ -1,3 +1,5 @@
+import 'age_category.dart';
+
 class ChildProfile {
   const ChildProfile({
     required this.id,
@@ -24,6 +26,8 @@ class ChildProfile {
     }
     return age;
   }
+
+  AgeCategory? get ageCategory => AgeCategory.fromAge(age);
 
   ChildProfile copyWith({
     String? name,

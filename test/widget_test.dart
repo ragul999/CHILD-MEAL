@@ -5,6 +5,7 @@ import 'package:child_meal_planner/core/widgets/app_card.dart';
 import 'package:child_meal_planner/core/widgets/healthy_food_illustration.dart';
 import 'package:child_meal_planner/data/models/meal.dart';
 import 'package:child_meal_planner/data/models/child_profile.dart';
+import 'package:child_meal_planner/data/models/age_category.dart';
 import 'package:child_meal_planner/data/repositories/auth_repository.dart';
 import 'package:child_meal_planner/data/repositories/child_profile_repository.dart';
 import 'package:child_meal_planner/data/repositories/growth_repository.dart';
@@ -227,6 +228,31 @@ void main() {
     );
 
     expect(profile.age, 5);
+  });
+
+  test('age categories cover all requested child age ranges', () {
+    expect(AgeCategory.fromAge(2), AgeCategory.ages2To3);
+    expect(AgeCategory.fromAge(3), AgeCategory.ages2To3);
+    expect(AgeCategory.fromAge(4), AgeCategory.ages4To6);
+    expect(AgeCategory.fromAge(6), AgeCategory.ages4To6);
+    expect(AgeCategory.fromAge(7), AgeCategory.ages7To9);
+    expect(AgeCategory.fromAge(9), AgeCategory.ages7To9);
+    expect(AgeCategory.fromAge(10), AgeCategory.ages10To12);
+    expect(AgeCategory.fromAge(12), AgeCategory.ages10To12);
+    expect(AgeCategory.fromAge(13), isNull);
+  });
+
+  test('age categories provide suitable general suggestions', () {
+    expect(AgeCategory.ages2To3.suggestions, isNotEmpty);
+    expect(
+      AgeCategory.ages2To3.suggestions.join(' ').toLowerCase(),
+      contains('soft'),
+    );
+    expect(AgeCategory.ages10To12.suggestions, isNotEmpty);
+    expect(
+      AgeCategory.ages10To12.suggestions.join(' ').toLowerCase(),
+      contains('prepare simple meals'),
+    );
   });
 
   test('growth records persist in sqflite', () async {

@@ -6,6 +6,7 @@ import '../../data/models/child_profile.dart';
 import '../../data/repositories/child_profile_repository.dart';
 import '../../data/repositories/growth_repository.dart';
 import '../growth/growth_screen.dart';
+import 'age_suggestions_screen.dart';
 import 'widgets/child_profile_editor.dart';
 
 class ProfilesScreen extends StatefulWidget {
@@ -140,12 +141,27 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                         title: Text(profile.name),
                         subtitle: Text(
                           '${profile.age} years old'
+                          '${profile.ageCategory == null ? '' : ' • ${profile.ageCategory!.label}'}'
                           '${profile.dietaryPreferences.isEmpty ? '' : '\n${profile.dietaryPreferences.join(', ')}'}'
                           '${profile.allergies.isEmpty ? '' : '\nAllergies: ${profile.allergies.join(', ')}'}',
                         ),
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
+                            IconButton(
+                              tooltip: 'Age-based food suggestions',
+                              onPressed: profile.ageCategory == null
+                                  ? null
+                                  : () => Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (_) => AgeSuggestionsScreen(
+                                          profile: profile,
+                                          category: profile.ageCategory!,
+                                        ),
+                                      ),
+                                    ),
+                              icon: const Icon(Icons.restaurant_menu),
+                            ),
                             IconButton(
                               tooltip: 'Growth tracking',
                               onPressed: widget.growthRepository == null
