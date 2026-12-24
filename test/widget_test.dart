@@ -4,10 +4,12 @@ import 'package:child_meal_planner/core/widgets/app_button.dart';
 import 'package:child_meal_planner/core/widgets/app_card.dart';
 import 'package:child_meal_planner/core/widgets/healthy_food_illustration.dart';
 import 'package:child_meal_planner/data/models/meal.dart';
+import 'package:child_meal_planner/data/repositories/onboarding_repository.dart';
 import 'package:child_meal_planner/features/onboarding/onboarding_screen.dart';
 import 'package:child_meal_planner/features/splash/splash_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   test('meal JSON round trip preserves planner data', () {
@@ -89,20 +91,42 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light(),
-        home: OnboardingScreen(onFinished: () => finished = true),
+        home: OnboardingScreen(onFinished: () async => finished = true),
       ),
     );
 
-    expect(find.text('Plan nourishing meals'), findsOneWidget);
-    await tester.tap(find.text('Continue'));
+    expect(find.text('Healthy meals for growing children'), findsOneWidget);
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    expect(find.text('Make every day easier'), findsOneWidget);
+    expect(find.text('Track nutrition with confidence'), findsOneWidget);
 
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    expect(find.text('Grow healthy habits'), findsOneWidget);
+    expect(find.text('Plan your whole week'), findsOneWidget);
 
-    await tester.tap(find.text('Start planning'));
+    await tester.tap(find.text('Get Started'));
     expect(finished, isTrue);
+  });
+
+  testWidgets('skip completes onboarding', (tester) async {
+    var finished = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: OnboardingScreen(onFinished: () async => finished = true),
+      ),
+    );
+
+    await tester.tap(find.text('Skip'));
+    expect(finished, isTrue);
+  });
+
+  test('onboarding completion persists with shared preferences', () async {
+    SharedPreferences.setMockInitialValues({});
+    final repository = OnboardingRepository();
+
+    expect(await repository.isCompleted(), isFalse);
+    await repository.complete();
+    expect(await repository.isCompleted(), isTrue);
   });
 }

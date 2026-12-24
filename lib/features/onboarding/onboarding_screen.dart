@@ -6,7 +6,7 @@ import '../../core/widgets/healthy_food_illustration.dart';
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({required this.onFinished, super.key});
 
-  final VoidCallback onFinished;
+  final Future<void> Function() onFinished;
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -22,9 +22,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
-  void _next() {
+  Future<void> _next() async {
     if (_page == _pages.length - 1) {
-      widget.onFinished();
+      await widget.onFinished();
       return;
     }
     _controller.nextPage(
@@ -44,7 +44,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
-                onPressed: widget.onFinished,
+                onPressed: () async => widget.onFinished(),
                 child: const Text('Skip'),
               ),
             ),
@@ -106,9 +106,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                   const SizedBox(height: 24),
                   AppButton(
-                    label: _page == _pages.length - 1
-                        ? 'Start planning'
-                        : 'Continue',
+                    label: _page == _pages.length - 1 ? 'Get Started' : 'Next',
                     icon: _page == _pages.length - 1
                         ? Icons.restaurant_menu
                         : Icons.arrow_forward,
@@ -133,17 +131,18 @@ class _OnboardingPage {
 
 const _pages = [
   _OnboardingPage(
-    title: 'Plan nourishing meals',
+    title: 'Healthy meals for growing children',
     description:
-        'Build a simple weekly plan with colourful, child-friendly meals.',
+        'Discover colourful, balanced meals with child-friendly portions and ingredients.',
   ),
   _OnboardingPage(
-    title: 'Make every day easier',
-    description: 'See today’s meals at a glance and celebrate each small win.',
+    title: 'Track nutrition with confidence',
+    description:
+        'Keep meal ingredients and prep details visible so every day stays balanced.',
   ),
   _OnboardingPage(
-    title: 'Grow healthy habits',
+    title: 'Plan your whole week',
     description:
-        'Use quick meal ideas to create joyful routines for your family.',
+        'Organize breakfasts, lunches, dinners and snacks in a simple weekly plan.',
   ),
 ];
