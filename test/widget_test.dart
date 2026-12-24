@@ -4,7 +4,9 @@ import 'package:child_meal_planner/core/widgets/app_button.dart';
 import 'package:child_meal_planner/core/widgets/app_card.dart';
 import 'package:child_meal_planner/core/widgets/healthy_food_illustration.dart';
 import 'package:child_meal_planner/data/models/meal.dart';
+import 'package:child_meal_planner/data/repositories/auth_repository.dart';
 import 'package:child_meal_planner/data/repositories/onboarding_repository.dart';
+import 'package:child_meal_planner/features/auth/auth_screen.dart';
 import 'package:child_meal_planner/features/onboarding/onboarding_screen.dart';
 import 'package:child_meal_planner/features/splash/splash_screen.dart';
 import 'package:flutter/material.dart';
@@ -128,5 +130,55 @@ void main() {
     expect(await repository.isCompleted(), isFalse);
     await repository.complete();
     expect(await repository.isCompleted(), isTrue);
+  });
+
+  testWidgets('auth validation and local demo mode', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    var authenticated = false;
+    final repository = AuthRepository();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: AuthScreen(
+          repository: repository,
+          onAuthenticated: () => authenticated = true,
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Login'));
+    await tester.pump();
+    expect(find.text('Enter your email'), findsOneWidget);
+    expect(find.text('Enter your password'), findsOneWidget);
+
+    await tester.tap(find.text('Continue in local demo mode'));
+    await tester.pumpAndSettle();
+    expect(authenticated, isTrue);
+    expect(await repository.isAuthenticated(), isTrue);
+  });
+
+  test('auth stores only salted password hashes', () async {
+    SharedPreferences.setMockInitialValues({});
+    final repository = AuthRepository();
+
+    await repository.register(
+      email: 'parent@example.com',
+      password: 'secret-password',
+    );
+
+    final preferences = await SharedPreferences.getInstance();
+    final account = preferences.getString('child_meal_planner.auth.account')!;
+    expect(account, isNot(contains('secret-password')));
+    expect(account, contains('passwordHash'));
+    expect(account, contains('salt'));
+
+    await repository.logout();
+    expect(await repository.isAuthenticated(), isFalse);
+    await repository.login(
+      email: 'parent@example.com',
+      password: 'secret-password',
+    );
+    expect(await repository.isAuthenticated(), isTrue);
   });
 }

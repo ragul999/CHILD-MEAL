@@ -30,7 +30,11 @@ class AppButton extends StatelessWidget {
         ? Text(label)
         : Row(
             mainAxisSize: MainAxisSize.min,
-            children: [Icon(icon), const SizedBox(width: 8), Text(label)],
+            children: [
+              Icon(icon),
+              const SizedBox(width: 8),
+              Flexible(child: Text(label)),
+            ],
           );
 
     switch (style) {

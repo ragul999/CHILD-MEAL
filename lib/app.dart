@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'core/theme/app_theme.dart';
+import 'data/repositories/auth_repository.dart';
 import 'data/repositories/onboarding_repository.dart';
+import 'features/auth/auth_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/meal_plan/meal_plan_controller.dart';
 import 'features/onboarding/onboarding_screen.dart';
@@ -12,12 +14,16 @@ class ChildMealPlannerApp extends StatelessWidget {
     required this.controller,
     required this.onboardingRepository,
     required this.onboardingCompleted,
+    required this.authRepository,
+    required this.authenticated,
     super.key,
   });
 
   final MealPlanController controller;
   final OnboardingRepository onboardingRepository;
   final bool onboardingCompleted;
+  final AuthRepository authRepository;
+  final bool authenticated;
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +37,8 @@ class ChildMealPlannerApp extends StatelessWidget {
         controller: controller,
         onboardingRepository: onboardingRepository,
         onboardingCompleted: onboardingCompleted,
+        authRepository: authRepository,
+        authenticated: authenticated,
       ),
     );
   }
@@ -41,11 +49,15 @@ class _AppEntry extends StatefulWidget {
     required this.controller,
     required this.onboardingRepository,
     required this.onboardingCompleted,
+    required this.authRepository,
+    required this.authenticated,
   });
 
   final MealPlanController controller;
   final OnboardingRepository onboardingRepository;
   final bool onboardingCompleted;
+  final AuthRepository authRepository;
+  final bool authenticated;
 
   @override
   State<_AppEntry> createState() => _AppEntryState();
@@ -55,11 +67,26 @@ class _AppEntryState extends State<_AppEntry> {
   int _step = 0;
 
   void _showOnboarding() {
-    setState(() => _step = widget.onboardingCompleted ? 2 : 1);
+    setState(
+      () => _step = widget.onboardingCompleted
+          ? widget.authenticated
+                ? 3
+                : 2
+          : 1,
+    );
   }
 
   Future<void> _completeOnboarding() async {
     await widget.onboardingRepository.complete();
+    setState(() => _step = widget.authenticated ? 3 : 2);
+  }
+
+  void _showHome() {
+    setState(() => _step = 3);
+  }
+
+  Future<void> _logout() async {
+    await widget.authRepository.logout();
     setState(() => _step = 2);
   }
 
@@ -68,7 +95,11 @@ class _AppEntryState extends State<_AppEntry> {
     return switch (_step) {
       0 => SplashScreen(onComplete: _showOnboarding),
       1 => OnboardingScreen(onFinished: _completeOnboarding),
-      _ => HomeScreen(controller: widget.controller),
+      2 => AuthScreen(
+        repository: widget.authRepository,
+        onAuthenticated: _showHome,
+      ),
+      _ => HomeScreen(controller: widget.controller, onLogout: _logout),
     };
   }
 }

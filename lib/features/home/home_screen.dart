@@ -8,9 +8,14 @@ import 'planner_screen.dart';
 import 'today_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({required this.controller, super.key});
+  const HomeScreen({
+    required this.controller,
+    required this.onLogout,
+    super.key,
+  });
 
   final MealPlanController controller;
+  final VoidCallback onLogout;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -43,6 +48,13 @@ class _HomeScreenState extends State<HomeScreen> {
               titles[_selectedIndex],
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
+            actions: [
+              IconButton(
+                tooltip: 'Logout',
+                onPressed: widget.onLogout,
+                icon: const Icon(Icons.logout),
+              ),
+            ],
           ),
           body: controller.isLoading
               ? const Center(child: CircularProgressIndicator())
