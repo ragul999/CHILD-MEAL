@@ -81,6 +81,7 @@ class TodayScreen extends StatelessWidget {
               onToggle: () => controller.toggleMeal(meal),
               onDelete: () => controller.deleteMeal(meal),
               onEdit: () {},
+              onCopy: () {},
             ),
           ),
       ],

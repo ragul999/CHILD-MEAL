@@ -377,6 +377,39 @@ void main() {
     expect(MealType.dinner.label, 'Dinner');
   });
 
+  test('copying a meal creates a local plan on another day', () async {
+    sqfliteFfiInit();
+    final database = await databaseFactoryFfi.openDatabase(
+      inMemoryDatabasePath,
+    );
+    final repository = MealPlanRepository(database: database);
+    await repository.ensureSchema(database);
+    final meal = Meal(
+      id: 'monday-breakfast',
+      title: 'Idli',
+      notes: 'Soft and warm',
+      type: MealType.breakfast,
+      date: DateTime(2026, 12, 21),
+      prepMinutes: 20,
+      ingredients: const ['Idli batter'],
+    );
+    await repository.addMeal(meal);
+    await repository.copyMeal(meal: meal, targetDate: DateTime(2026, 12, 22));
+
+    final loaded = await repository.loadMeals();
+    expect(loaded, hasLength(2));
+    expect(
+      loaded.any(
+        (item) =>
+            item.title == 'Idli' &&
+            Meal.isSameDate(item.date, DateTime(2026, 12, 22)),
+      ),
+      isTrue,
+    );
+    expect(loaded.last.isDone, isFalse);
+    await database.close();
+  });
+
   test('food database covers requested categories', () {
     const database = FoodDatabase();
     expect(database.byCategory(FoodCategory.fruits), isNotEmpty);

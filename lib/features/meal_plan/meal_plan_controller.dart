@@ -79,6 +79,17 @@ class MealPlanController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> copyMeal(Meal meal, DateTime targetDate) async {
+    try {
+      await _repository.copyMeal(meal: meal, targetDate: targetDate);
+      await load();
+      _error = null;
+    } on Object catch (error) {
+      _error = 'Unable to copy this meal: $error';
+    }
+    notifyListeners();
+  }
+
   void clearError() {
     _error = null;
     notifyListeners();

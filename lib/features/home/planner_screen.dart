@@ -47,10 +47,40 @@ class _PlannerScreenState extends State<PlannerScreen> {
     }
   }
 
+  Future<void> _copyMeal(Meal meal) async {
+    final targetDate = await showDatePicker(
+      context: context,
+      firstDate: _weekStart,
+      lastDate: _weekStart.add(const Duration(days: 6)),
+      initialDate: _selectedDate,
+      helpText: 'Copy meal to a day',
+    );
+    if (targetDate != null) {
+      await widget.controller.copyMeal(meal, targetDate);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '${meal.title} copied to ${DateFormat.E().format(targetDate)}',
+            ),
+          ),
+        );
+      }
+    }
+  }
+
+  DateTime get _weekStart {
+    final today = Meal.normalizeDate(DateTime.now());
+    return today.subtract(Duration(days: today.weekday - DateTime.monday));
+  }
+
+  List<DateTime> get _weekDays {
+    return List.generate(7, (index) => _weekStart.add(Duration(days: index)));
+  }
+
   @override
   Widget build(BuildContext context) {
-    final today = Meal.normalizeDate(DateTime.now());
-    final days = List.generate(7, (index) => today.add(Duration(days: index)));
+    final days = _weekDays;
     final meals = widget.controller.mealsForDate(_selectedDate);
     const dailySlots = [
       MealType.breakfast,
@@ -140,6 +170,7 @@ class _PlannerScreenState extends State<PlannerScreen> {
                   onToggle: () => widget.controller.toggleMeal(meal),
                   onDelete: () => widget.controller.deleteMeal(meal),
                   onEdit: () => _editMeal(meal),
+                  onCopy: () => _copyMeal(meal),
                 ),
               ),
             const SizedBox(height: 12),

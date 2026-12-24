@@ -74,6 +74,23 @@ class MealPlanRepository {
     await db.delete('planned_meals', where: 'id = ?', whereArgs: [id]);
   }
 
+  Future<void> copyMeal({
+    required Meal meal,
+    required DateTime targetDate,
+  }) async {
+    final copied = Meal(
+      id: '${meal.id}-${targetDate.microsecondsSinceEpoch}',
+      title: meal.title,
+      notes: meal.notes,
+      type: meal.type,
+      date: Meal.normalizeDate(targetDate),
+      prepMinutes: meal.prepMinutes,
+      ingredients: meal.ingredients,
+      isDone: false,
+    );
+    await addMeal(copied);
+  }
+
   Map<String, Object?> _toMap(Meal meal) {
     return {
       'id': meal.id,

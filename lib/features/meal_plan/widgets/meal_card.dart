@@ -9,6 +9,7 @@ class MealCard extends StatelessWidget {
     required this.onToggle,
     required this.onDelete,
     required this.onEdit,
+    required this.onCopy,
     super.key,
   });
 
@@ -16,6 +17,7 @@ class MealCard extends StatelessWidget {
   final VoidCallback onToggle;
   final VoidCallback onDelete;
   final VoidCallback onEdit;
+  final VoidCallback onCopy;
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +57,12 @@ class MealCard extends StatelessWidget {
                         style: Theme.of(context).textTheme.labelLarge,
                       ),
                       const Spacer(),
+                      IconButton(
+                        tooltip: 'Copy meal',
+                        visualDensity: VisualDensity.compact,
+                        onPressed: onCopy,
+                        icon: const Icon(Icons.copy_outlined),
+                      ),
                       IconButton(
                         tooltip: 'Edit meal',
                         visualDensity: VisualDensity.compact,
