@@ -7,6 +7,7 @@ import 'package:child_meal_planner/data/models/meal.dart';
 import 'package:child_meal_planner/data/models/child_profile.dart';
 import 'package:child_meal_planner/data/repositories/auth_repository.dart';
 import 'package:child_meal_planner/data/repositories/child_profile_repository.dart';
+import 'package:child_meal_planner/data/repositories/growth_repository.dart';
 import 'package:child_meal_planner/data/repositories/onboarding_repository.dart';
 import 'package:child_meal_planner/features/auth/auth_screen.dart';
 import 'package:child_meal_planner/features/onboarding/onboarding_screen.dart';
@@ -224,5 +225,44 @@ void main() {
     );
 
     expect(profile.age, 5);
+  });
+
+  test('growth records persist in sqflite', () async {
+    sqfliteFfiInit();
+    final database = await databaseFactoryFfi.openDatabase(
+      inMemoryDatabasePath,
+    );
+    final profileRepository = ChildProfileRepository(database: database);
+    await profileRepository.ensureSchema(database);
+    final growthRepository = GrowthRepository(database: database);
+    await growthRepository.ensureSchema(database);
+
+    final profile = await profileRepository.addProfile(
+      name: 'Mia',
+      dateOfBirth: DateTime(2020, 5, 10),
+      dietaryPreferences: const [],
+      allergies: const [],
+    );
+    await growthRepository.addRecord(
+      childId: profile.id,
+      date: DateTime(2026, 1, 1),
+      heightCm: 110,
+      weightKg: 18,
+    );
+    await growthRepository.addRecord(
+      childId: profile.id,
+      date: DateTime(2026, 6, 1),
+      heightCm: 112,
+      weightKg: 19,
+    );
+
+    final records = await growthRepository.loadRecords(profile.id);
+    expect(records, hasLength(2));
+    expect(records.first.heightCm, 110);
+    expect(records.last.weightKg, 19);
+
+    await growthRepository.deleteRecord(records.first.id);
+    expect(await growthRepository.loadRecords(profile.id), hasLength(1));
+    await database.close();
   });
 }

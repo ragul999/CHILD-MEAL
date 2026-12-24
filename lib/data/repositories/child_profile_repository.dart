@@ -2,6 +2,7 @@ import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 
 import '../models/child_profile.dart';
+import 'growth_repository.dart';
 
 class ChildProfileRepository {
   ChildProfileRepository({Database? database}) : _database = database;
@@ -44,6 +45,7 @@ class ChildProfileRepository {
         image_path TEXT
       )
     ''');
+    await GrowthRepository(database: database).ensureSchema(database);
   }
 
   Future<List<ChildProfile>> loadProfiles() async {

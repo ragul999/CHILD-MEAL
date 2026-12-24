@@ -4,12 +4,19 @@ import 'package:flutter/material.dart';
 
 import '../../data/models/child_profile.dart';
 import '../../data/repositories/child_profile_repository.dart';
+import '../../data/repositories/growth_repository.dart';
+import '../growth/growth_screen.dart';
 import 'widgets/child_profile_editor.dart';
 
 class ProfilesScreen extends StatefulWidget {
-  const ProfilesScreen({required this.repository, super.key});
+  const ProfilesScreen({
+    required this.repository,
+    this.growthRepository,
+    super.key,
+  });
 
   final ChildProfileRepository repository;
+  final GrowthRepository? growthRepository;
 
   @override
   State<ProfilesScreen> createState() => _ProfilesScreenState();
@@ -136,10 +143,29 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                           '${profile.dietaryPreferences.isEmpty ? '' : '\n${profile.dietaryPreferences.join(', ')}'}'
                           '${profile.allergies.isEmpty ? '' : '\nAllergies: ${profile.allergies.join(', ')}'}',
                         ),
-                        trailing: IconButton(
-                          tooltip: 'Delete profile',
-                          onPressed: () => _deleteProfile(profile),
-                          icon: const Icon(Icons.delete_outline),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              tooltip: 'Growth tracking',
+                              onPressed: widget.growthRepository == null
+                                  ? null
+                                  : () => Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (_) => GrowthScreen(
+                                          profile: profile,
+                                          repository: widget.growthRepository!,
+                                        ),
+                                      ),
+                                    ),
+                              icon: const Icon(Icons.show_chart),
+                            ),
+                            IconButton(
+                              tooltip: 'Delete profile',
+                              onPressed: () => _deleteProfile(profile),
+                              icon: const Icon(Icons.delete_outline),
+                            ),
+                          ],
                         ),
                       ),
                     ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/models/meal.dart';
 import '../../data/repositories/child_profile_repository.dart';
+import '../../data/repositories/growth_repository.dart';
 import '../meal_plan/meal_plan_controller.dart';
 import '../meal_plan/widgets/add_meal_sheet.dart';
 import '../profiles/profiles_screen.dart';
@@ -14,12 +15,14 @@ class HomeScreen extends StatefulWidget {
     required this.controller,
     required this.onLogout,
     required this.childProfileRepository,
+    required this.growthRepository,
     super.key,
   });
 
   final MealPlanController controller;
   final VoidCallback onLogout;
   final ChildProfileRepository childProfileRepository;
+  final GrowthRepository growthRepository;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -83,6 +86,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           IdeasScreen(controller: controller),
                           ProfilesScreen(
                             repository: widget.childProfileRepository,
+                            growthRepository: widget.growthRepository,
                           ),
                         ],
                       ),
