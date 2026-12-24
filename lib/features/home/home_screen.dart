@@ -6,6 +6,7 @@ import '../../data/repositories/growth_repository.dart';
 import '../meal_plan/meal_plan_controller.dart';
 import '../meal_plan/widgets/add_meal_sheet.dart';
 import '../profiles/profiles_screen.dart';
+import 'ideas_screen.dart';
 import '../shopping/shopping_screen.dart';
 import 'dashboard_screen.dart';
 import 'planner_screen.dart';
@@ -48,7 +49,14 @@ class _HomeScreenState extends State<HomeScreen> {
       animation: widget.controller,
       builder: (_, _) {
         final controller = widget.controller;
-        final titles = ['Home', 'Meals', 'Planner', 'Shopping', 'Profile'];
+        final titles = [
+          'Home',
+          'Meals',
+          'Planner',
+          'Ideas',
+          'Shopping',
+          'Profile',
+        ];
 
         return Scaffold(
           appBar: AppBar(
@@ -88,6 +96,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                           TodayScreen(controller: controller),
                           PlannerScreen(controller: controller),
+                          IdeasScreen(
+                            controller: controller,
+                            profileRepository: widget.childProfileRepository,
+                          ),
                           const ShoppingScreen(),
                           ProfilesScreen(
                             repository: widget.childProfileRepository,
@@ -125,6 +137,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: Icon(Icons.calendar_month_outlined),
                 selectedIcon: Icon(Icons.calendar_month),
                 label: 'Planner',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.lightbulb_outline),
+                selectedIcon: Icon(Icons.lightbulb),
+                label: 'Ideas',
               ),
               NavigationDestination(
                 icon: Icon(Icons.shopping_cart_outlined),

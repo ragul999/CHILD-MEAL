@@ -25,6 +25,7 @@ import 'package:child_meal_planner/data/repositories/indian_lunch_database.dart'
 import 'package:child_meal_planner/data/repositories/indian_dinner_database.dart';
 import 'package:child_meal_planner/data/repositories/healthy_snack_database.dart';
 import 'package:child_meal_planner/data/repositories/favorites_repository.dart';
+import 'package:child_meal_planner/data/repositories/smart_suggestion_repository.dart';
 import 'package:child_meal_planner/data/repositories/onboarding_repository.dart';
 import 'package:child_meal_planner/features/auth/auth_screen.dart';
 import 'package:child_meal_planner/features/home/dashboard_screen.dart';
@@ -620,5 +621,55 @@ void main() {
     expect(await repository.isFavorite('idli'), isTrue);
     await repository.toggle('idli');
     expect(await repository.isFavorite('idli'), isFalse);
+  });
+
+  test('smart suggestions never include recorded allergens', () {
+    final profile = ChildProfile(
+      id: 1,
+      name: 'Mia',
+      dateOfBirth: DateTime.now().subtract(const Duration(days: 365 * 8)),
+      dietaryPreferences: const ['Vegetarian'],
+      allergies: const ['Milk', 'Fish'],
+    );
+    const repository = SmartSuggestionRepository();
+    final suggestions = repository.suggestionsFor(profile);
+
+    expect(suggestions, isNotEmpty);
+    expect(
+      suggestions.any(
+        (suggestion) => suggestion.allergens.any(
+          (allergen) => allergen == Allergen.milk || allergen == Allergen.fish,
+        ),
+      ),
+      isFalse,
+    );
+  });
+
+  test('smart suggestions match age and dietary preferences', () {
+    final profile = ChildProfile(
+      id: 1,
+      name: 'Noah',
+      dateOfBirth: DateTime.now().subtract(const Duration(days: 365 * 5)),
+      dietaryPreferences: const ['Vegan'],
+      allergies: const [],
+    );
+    const repository = SmartSuggestionRepository();
+    final suggestions = repository.suggestionsFor(profile);
+
+    expect(suggestions, isNotEmpty);
+    expect(
+      suggestions.every(
+        (suggestion) => suggestion.dietaryTags.contains('vegan'),
+      ),
+      isTrue,
+    );
+    expect(
+      suggestions.every(
+        (suggestion) =>
+            suggestion.id != 'paneer-wrap' &&
+            suggestion.id != 'egg-vegetable-muffin',
+      ),
+      isTrue,
+    );
   });
 }
