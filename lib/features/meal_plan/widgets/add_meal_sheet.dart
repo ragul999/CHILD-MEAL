@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/widgets/app_button.dart';
 import '../../../data/models/meal.dart';
 
 Future<Meal?> showAddMealSheet(
@@ -168,10 +169,10 @@ class _AddMealSheetState extends State<AddMealSheet> {
                 },
               ),
               const SizedBox(height: 20),
-              FilledButton.icon(
+              AppButton(
                 onPressed: _submit,
-                icon: const Icon(Icons.add),
-                label: const Text('Add to plan'),
+                icon: Icons.add,
+                label: 'Add to plan',
               ),
             ],
           ),

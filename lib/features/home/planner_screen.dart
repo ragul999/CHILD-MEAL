@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../core/widgets/app_button.dart';
 import '../../data/models/meal.dart';
 import '../meal_plan/meal_plan_controller.dart';
 import '../meal_plan/widgets/add_meal_sheet.dart';
@@ -86,11 +87,7 @@ class _PlannerScreenState extends State<PlannerScreen> {
                 style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
-            FilledButton.icon(
-              onPressed: _addMeal,
-              icon: const Icon(Icons.add),
-              label: const Text('Add'),
-            ),
+            AppButton(onPressed: _addMeal, icon: Icons.add, label: 'Add'),
           ],
         ),
         const SizedBox(height: 14),
