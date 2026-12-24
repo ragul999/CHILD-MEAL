@@ -225,4 +225,15 @@ class FoodDatabase {
     }
     return null;
   }
+
+  Food? findByName(String name) {
+    final normalized = name.trim().toLowerCase();
+    for (final food in foods) {
+      if (food.name.toLowerCase() == normalized ||
+          normalized.contains(food.name.toLowerCase())) {
+        return food;
+      }
+    }
+    return null;
+  }
 }

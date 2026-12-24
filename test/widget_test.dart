@@ -15,6 +15,7 @@ import 'package:child_meal_planner/data/models/dinner_recipe.dart';
 import 'package:child_meal_planner/data/models/snack_recipe.dart';
 import 'package:child_meal_planner/data/models/recipe_detail.dart';
 import 'package:child_meal_planner/data/models/nutrition_information.dart';
+import 'package:child_meal_planner/data/models/daily_nutrition.dart';
 import 'package:child_meal_planner/data/repositories/auth_repository.dart';
 import 'package:child_meal_planner/data/repositories/child_profile_repository.dart';
 import 'package:child_meal_planner/data/repositories/meal_plan_repository.dart';
@@ -25,6 +26,7 @@ import 'package:child_meal_planner/data/repositories/indian_lunch_database.dart'
 import 'package:child_meal_planner/data/repositories/indian_dinner_database.dart';
 import 'package:child_meal_planner/data/repositories/healthy_snack_database.dart';
 import 'package:child_meal_planner/data/repositories/favorites_repository.dart';
+import 'package:child_meal_planner/data/repositories/nutrition_estimator.dart';
 import 'package:child_meal_planner/data/repositories/smart_suggestion_repository.dart';
 import 'package:child_meal_planner/data/repositories/onboarding_repository.dart';
 import 'package:child_meal_planner/features/auth/auth_screen.dart';
@@ -671,5 +673,50 @@ void main() {
       ),
       isTrue,
     );
+  });
+
+  test('nutrition estimator totals planned meal ingredients', () {
+    const estimator = NutritionEstimator();
+    final nutrition = estimator.estimateMeals([
+      Meal(
+        id: 'one',
+        title: 'Apple oats',
+        notes: '',
+        type: MealType.breakfast,
+        date: DateTime.now(),
+        prepMinutes: 10,
+        ingredients: const ['Apple', 'Rolled oats'],
+      ),
+    ]);
+
+    expect(nutrition.calories, 227);
+    expect(nutrition.proteinGrams, 5.3);
+    expect(nutrition.carbohydrateGrams, 47.5);
+    expect(nutrition.fatGrams, 3.2);
+    expect(nutrition.fiberGrams, 7.6);
+  });
+
+  test('daily nutrition model adds nutrient totals', () {
+    const first = DailyNutrition(
+      calories: 100,
+      proteinGrams: 5,
+      carbohydrateGrams: 10,
+      fatGrams: 2,
+      fiberGrams: 3,
+    );
+    const second = DailyNutrition(
+      calories: 50,
+      proteinGrams: 2,
+      carbohydrateGrams: 5,
+      fatGrams: 1,
+      fiberGrams: 1,
+    );
+    final total = first + second;
+
+    expect(total.calories, 150);
+    expect(total.proteinGrams, 7);
+    expect(total.carbohydrateGrams, 15);
+    expect(total.fatGrams, 3);
+    expect(total.fiberGrams, 4);
   });
 }

@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import '../../data/models/child_profile.dart';
 import '../../data/models/meal.dart';
 import '../../data/repositories/child_profile_repository.dart';
+import '../../data/repositories/nutrition_estimator.dart';
 import '../meal_plan/meal_plan_controller.dart';
+import '../nutrition/nutrition_dashboard.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
@@ -56,6 +58,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final today = Meal.normalizeDate(DateTime.now());
     final meals = widget.controller.mealsForDate(today);
     final summary = NutritionSummary.fromMeals(meals);
+    final nutrition = const NutritionEstimator().estimateMeals(meals);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
@@ -131,6 +134,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ],
         ),
+        const SizedBox(height: 20),
+        NutritionDashboard(nutrition: nutrition),
         const SizedBox(height: 20),
         Text('Healthy tips', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 10),
