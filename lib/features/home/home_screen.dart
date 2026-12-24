@@ -6,7 +6,8 @@ import '../../data/repositories/growth_repository.dart';
 import '../meal_plan/meal_plan_controller.dart';
 import '../meal_plan/widgets/add_meal_sheet.dart';
 import '../profiles/profiles_screen.dart';
-import 'ideas_screen.dart';
+import '../shopping/shopping_screen.dart';
+import 'dashboard_screen.dart';
 import 'planner_screen.dart';
 import 'today_screen.dart';
 
@@ -47,7 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
       animation: widget.controller,
       builder: (_, _) {
         final controller = widget.controller;
-        final titles = ['Today', 'Planner', 'Ideas', 'Profiles'];
+        final titles = ['Home', 'Meals', 'Planner', 'Shopping', 'Profile'];
 
         return Scaffold(
           appBar: AppBar(
@@ -81,9 +82,13 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: IndexedStack(
                         index: _selectedIndex,
                         children: [
+                          DashboardScreen(
+                            controller: controller,
+                            profileRepository: widget.childProfileRepository,
+                          ),
                           TodayScreen(controller: controller),
                           PlannerScreen(controller: controller),
-                          IdeasScreen(controller: controller),
+                          const ShoppingScreen(),
                           ProfilesScreen(
                             repository: widget.childProfileRepository,
                             growthRepository: widget.growthRepository,
@@ -93,7 +98,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ],
                 ),
-          floatingActionButton: _selectedIndex == 0
+          floatingActionButton: _selectedIndex == 1
               ? FloatingActionButton.extended(
                   onPressed: _addTodayMeal,
                   icon: const Icon(Icons.add),
@@ -107,9 +112,14 @@ class _HomeScreenState extends State<HomeScreen> {
             },
             destinations: const [
               NavigationDestination(
-                icon: Icon(Icons.today_outlined),
-                selectedIcon: Icon(Icons.today),
-                label: 'Today',
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home),
+                label: 'Home',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.restaurant_outlined),
+                selectedIcon: Icon(Icons.restaurant),
+                label: 'Meals',
               ),
               NavigationDestination(
                 icon: Icon(Icons.calendar_month_outlined),
@@ -117,14 +127,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 label: 'Planner',
               ),
               NavigationDestination(
-                icon: Icon(Icons.lightbulb_outline),
-                selectedIcon: Icon(Icons.lightbulb),
-                label: 'Ideas',
+                icon: Icon(Icons.shopping_cart_outlined),
+                selectedIcon: Icon(Icons.shopping_cart),
+                label: 'Shopping',
               ),
               NavigationDestination(
                 icon: Icon(Icons.people_outline),
                 selectedIcon: Icon(Icons.people),
-                label: 'Profiles',
+                label: 'Profile',
               ),
             ],
           ),

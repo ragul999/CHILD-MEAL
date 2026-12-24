@@ -10,6 +10,7 @@ import 'package:child_meal_planner/data/repositories/child_profile_repository.da
 import 'package:child_meal_planner/data/repositories/growth_repository.dart';
 import 'package:child_meal_planner/data/repositories/onboarding_repository.dart';
 import 'package:child_meal_planner/features/auth/auth_screen.dart';
+import 'package:child_meal_planner/features/home/dashboard_screen.dart';
 import 'package:child_meal_planner/features/onboarding/onboarding_screen.dart';
 import 'package:child_meal_planner/features/splash/splash_screen.dart';
 import 'package:flutter/material.dart';
@@ -103,7 +104,8 @@ void main() {
 
     expect(find.text('Healthy meals for growing children'), findsOneWidget);
     await tester.tap(find.text('Next'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('Track nutrition with confidence'), findsOneWidget);
 
     await tester.tap(find.text('Next'));
@@ -264,5 +266,33 @@ void main() {
     await growthRepository.deleteRecord(records.first.id);
     expect(await growthRepository.loadRecords(profile.id), hasLength(1));
     await database.close();
+  });
+
+  test('nutrition summary counts meals, completed items and produce', () {
+    final summary = NutritionSummary.fromMeals([
+      Meal(
+        id: 'one',
+        title: 'Apple oats',
+        notes: '',
+        type: MealType.breakfast,
+        date: DateTime.now(),
+        prepMinutes: 10,
+        ingredients: const ['Apple', 'Oats'],
+        isDone: true,
+      ),
+      Meal(
+        id: 'two',
+        title: 'Veggie wraps',
+        notes: '',
+        type: MealType.lunch,
+        date: DateTime.now(),
+        prepMinutes: 15,
+        ingredients: const ['Carrot', 'Cucumber'],
+      ),
+    ]);
+
+    expect(summary.meals, 2);
+    expect(summary.completed, 1);
+    expect(summary.produce, 3);
   });
 }
