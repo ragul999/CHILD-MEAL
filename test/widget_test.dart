@@ -10,11 +10,13 @@ import 'package:child_meal_planner/data/models/allergen.dart';
 import 'package:child_meal_planner/data/models/food_category.dart';
 import 'package:child_meal_planner/data/models/food.dart';
 import 'package:child_meal_planner/data/models/breakfast_recipe.dart';
+import 'package:child_meal_planner/data/models/lunch_recipe.dart';
 import 'package:child_meal_planner/data/repositories/auth_repository.dart';
 import 'package:child_meal_planner/data/repositories/child_profile_repository.dart';
 import 'package:child_meal_planner/data/repositories/growth_repository.dart';
 import 'package:child_meal_planner/data/repositories/food_database.dart';
 import 'package:child_meal_planner/data/repositories/indian_breakfast_database.dart';
+import 'package:child_meal_planner/data/repositories/indian_lunch_database.dart';
 import 'package:child_meal_planner/data/repositories/onboarding_repository.dart';
 import 'package:child_meal_planner/features/auth/auth_screen.dart';
 import 'package:child_meal_planner/features/home/dashboard_screen.dart';
@@ -389,6 +391,39 @@ void main() {
     const database = IndianBreakfastDatabase();
     final original = database.findById('moong-dosa')!;
     final restored = BreakfastRecipe.fromJson(original.toJson());
+
+    expect(restored.name, original.name);
+    expect(restored.ingredients, original.ingredients);
+    expect(restored.instructions, original.instructions);
+  });
+
+  test('Indian lunch database contains at least 20 recipes', () {
+    expect(IndianLunchDatabase.recipes.length, greaterThanOrEqualTo(20));
+  });
+
+  test('Indian lunch database includes requested recipes', () {
+    const database = IndianLunchDatabase();
+    expect(database.findById('vegetable-rice'), isNotNull);
+    expect(database.findById('toor-dal'), isNotNull);
+    expect(database.findById('vegetable-khichdi'), isNotNull);
+    expect(database.findById('chapati-sabzi'), isNotNull);
+    expect(database.findById('curd-rice'), isNotNull);
+  });
+
+  test('lunch recipes include ingredients and instructions', () {
+    const database = IndianLunchDatabase();
+    final recipe = database.findById('vegetable-khichdi')!;
+
+    expect(recipe.ingredients, isNotEmpty);
+    expect(recipe.instructions, isNotEmpty);
+    expect(recipe.instructions.every((step) => step.trim().isNotEmpty), isTrue);
+    expect(recipe.prepMinutes, greaterThan(0));
+  });
+
+  test('lunch recipe JSON round trip preserves instructions', () {
+    const database = IndianLunchDatabase();
+    final original = database.findById('curd-rice')!;
+    final restored = LunchRecipe.fromJson(original.toJson());
 
     expect(restored.name, original.name);
     expect(restored.ingredients, original.ingredients);
