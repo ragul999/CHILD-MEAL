@@ -17,6 +17,7 @@ import 'package:child_meal_planner/data/models/recipe_detail.dart';
 import 'package:child_meal_planner/data/models/nutrition_information.dart';
 import 'package:child_meal_planner/data/repositories/auth_repository.dart';
 import 'package:child_meal_planner/data/repositories/child_profile_repository.dart';
+import 'package:child_meal_planner/data/repositories/meal_plan_repository.dart';
 import 'package:child_meal_planner/data/repositories/growth_repository.dart';
 import 'package:child_meal_planner/data/repositories/food_database.dart';
 import 'package:child_meal_planner/data/repositories/indian_breakfast_database.dart';
@@ -335,6 +336,45 @@ void main() {
     expect(summary.meals, 2);
     expect(summary.completed, 1);
     expect(summary.produce, 3);
+  });
+
+  test('daily meal planner persists add edit and delete in sqflite', () async {
+    sqfliteFfiInit();
+    final database = await databaseFactoryFfi.openDatabase(
+      inMemoryDatabasePath,
+    );
+    final repository = MealPlanRepository(database: database);
+    await repository.ensureSchema(database);
+
+    final breakfast = Meal(
+      id: 'breakfast-1',
+      title: 'Idli',
+      notes: 'Soft and warm',
+      type: MealType.breakfast,
+      date: DateTime(2026, 12, 24),
+      prepMinutes: 20,
+      ingredients: const ['Idli batter'],
+    );
+    await repository.addMeal(breakfast);
+    expect(await repository.loadMeals(), hasLength(1));
+
+    final edited = breakfast.copyWith(title: 'Rava idli', prepMinutes: 25);
+    await repository.updateMeal(edited);
+    final loaded = await repository.loadMeals();
+    expect(loaded.single.title, 'Rava idli');
+    expect(loaded.single.prepMinutes, 25);
+
+    await repository.deleteMeal(edited.id);
+    expect(await repository.loadMeals(), isEmpty);
+    await database.close();
+  });
+
+  test('daily meal slots include breakfast and both snacks', () {
+    expect(MealType.breakfast.label, 'Breakfast');
+    expect(MealType.morningSnack.label, 'Morning snack');
+    expect(MealType.lunch.label, 'Lunch');
+    expect(MealType.eveningSnack.label, 'Evening snack');
+    expect(MealType.dinner.label, 'Dinner');
   });
 
   test('food database covers requested categories', () {

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../core/widgets/app_button.dart';
 import '../../data/models/meal.dart';
 import '../meal_plan/meal_plan_controller.dart';
 import '../meal_plan/widgets/add_meal_sheet.dart';
@@ -25,10 +24,26 @@ class _PlannerScreenState extends State<PlannerScreen> {
     _selectedDate = Meal.normalizeDate(DateTime.now());
   }
 
-  Future<void> _addMeal() async {
-    final meal = await showAddMealSheet(context, date: _selectedDate);
+  Future<void> _addMeal(MealType initialType) async {
+    final meal = await showAddMealSheet(
+      context,
+      date: _selectedDate,
+      initialType: initialType,
+    );
     if (meal != null) {
       await widget.controller.addMeal(meal);
+    }
+  }
+
+  Future<void> _editMeal(Meal meal) async {
+    final updated = await showAddMealSheet(
+      context,
+      date: _selectedDate,
+      initialType: meal.type,
+      meal: meal,
+    );
+    if (updated != null) {
+      await widget.controller.updateMeal(updated);
     }
   }
 
@@ -37,6 +52,13 @@ class _PlannerScreenState extends State<PlannerScreen> {
     final today = Meal.normalizeDate(DateTime.now());
     final days = List.generate(7, (index) => today.add(Duration(days: index)));
     final meals = widget.controller.mealsForDate(_selectedDate);
+    const dailySlots = [
+      MealType.breakfast,
+      MealType.morningSnack,
+      MealType.lunch,
+      MealType.eveningSnack,
+      MealType.dinner,
+    ];
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
@@ -79,37 +101,50 @@ class _PlannerScreenState extends State<PlannerScreen> {
           ),
         ),
         const SizedBox(height: 18),
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                DateFormat.yMMMMd().format(_selectedDate),
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ),
-            AppButton(onPressed: _addMeal, icon: Icons.add, label: 'Add'),
-          ],
+        Text(
+          DateFormat.yMMMMd().format(_selectedDate),
+          style: Theme.of(context).textTheme.titleLarge,
         ),
         const SizedBox(height: 14),
-        if (meals.isEmpty)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Text(
-                'Nothing planned for this day yet.',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyLarge,
+        ...dailySlots.expand((type) {
+          final slotMeals = meals.where((meal) => meal.type == type).toList();
+          return [
+            Row(
+              children: [
+                Icon(type.icon),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    type.label,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: () => _addMeal(type),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Add'),
+                ),
+              ],
+            ),
+            if (slotMeals.isEmpty)
+              const Card(
+                child: Padding(
+                  padding: EdgeInsets.all(14),
+                  child: Text('No meal planned for this slot.'),
+                ),
+              )
+            else
+              ...slotMeals.map(
+                (meal) => MealCard(
+                  meal: meal,
+                  onToggle: () => widget.controller.toggleMeal(meal),
+                  onDelete: () => widget.controller.deleteMeal(meal),
+                  onEdit: () => _editMeal(meal),
+                ),
               ),
-            ),
-          )
-        else
-          ...meals.map(
-            (meal) => MealCard(
-              meal: meal,
-              onToggle: () => widget.controller.toggleMeal(meal),
-              onDelete: () => widget.controller.deleteMeal(meal),
-            ),
-          ),
+            const SizedBox(height: 12),
+          ];
+        }),
       ],
     );
   }

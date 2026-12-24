@@ -33,10 +33,9 @@ class MealPlanController extends ChangeNotifier {
   }
 
   Future<void> addMeal(Meal meal) async {
-    final updated = [..._meals, meal];
     try {
-      await _repository.saveMeals(updated);
-      _meals = updated;
+      await _repository.addMeal(meal);
+      _meals = [..._meals, meal];
       _error = null;
     } on Object catch (error) {
       _error = 'Unable to add this meal: $error';
@@ -45,15 +44,12 @@ class MealPlanController extends ChangeNotifier {
   }
 
   Future<void> toggleMeal(Meal meal) async {
-    final updated = _meals
-        .map(
-          (item) =>
-              item.id == meal.id ? item.copyWith(isDone: !item.isDone) : item,
-        )
-        .toList();
+    final updatedMeal = meal.copyWith(isDone: !meal.isDone);
     try {
-      await _repository.saveMeals(updated);
-      _meals = updated;
+      await _repository.updateMeal(updatedMeal);
+      _meals = _meals
+          .map((item) => item.id == meal.id ? updatedMeal : item)
+          .toList();
       _error = null;
     } on Object catch (error) {
       _error = 'Unable to update this meal: $error';
@@ -62,13 +58,23 @@ class MealPlanController extends ChangeNotifier {
   }
 
   Future<void> deleteMeal(Meal meal) async {
-    final updated = _meals.where((item) => item.id != meal.id).toList();
     try {
-      await _repository.saveMeals(updated);
-      _meals = updated;
+      await _repository.deleteMeal(meal.id);
+      _meals = _meals.where((item) => item.id != meal.id).toList();
       _error = null;
     } on Object catch (error) {
       _error = 'Unable to delete this meal: $error';
+    }
+    notifyListeners();
+  }
+
+  Future<void> updateMeal(Meal meal) async {
+    try {
+      await _repository.updateMeal(meal);
+      _meals = _meals.map((item) => item.id == meal.id ? meal : item).toList();
+      _error = null;
+    } on Object catch (error) {
+      _error = 'Unable to edit this meal: $error';
     }
     notifyListeners();
   }

@@ -7,12 +7,14 @@ Future<Meal?> showAddMealSheet(
   BuildContext context, {
   required DateTime date,
   MealType initialType = MealType.breakfast,
+  Meal? meal,
 }) {
   return showModalBottomSheet<Meal>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => AddMealSheet(date: date, initialType: initialType),
+    builder: (_) =>
+        AddMealSheet(date: date, initialType: initialType, meal: meal),
   );
 }
 
@@ -20,11 +22,13 @@ class AddMealSheet extends StatefulWidget {
   const AddMealSheet({
     required this.date,
     required this.initialType,
+    this.meal,
     super.key,
   });
 
   final DateTime date;
   final MealType initialType;
+  final Meal? meal;
 
   @override
   State<AddMealSheet> createState() => _AddMealSheetState();
@@ -41,7 +45,11 @@ class _AddMealSheetState extends State<AddMealSheet> {
   @override
   void initState() {
     super.initState();
-    _type = widget.initialType;
+    _type = widget.meal?.type ?? widget.initialType;
+    _titleController.text = widget.meal?.title ?? '';
+    _notesController.text = widget.meal?.notes ?? '';
+    _prepController.text = (widget.meal?.prepMinutes ?? 15).toString();
+    _ingredientsController.text = widget.meal?.ingredients.join(', ') ?? '';
   }
 
   @override
@@ -65,7 +73,7 @@ class _AddMealSheetState extends State<AddMealSheet> {
         .toList();
 
     final meal = Meal(
-      id: DateTime.now().microsecondsSinceEpoch.toString(),
+      id: widget.meal?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
       title: _titleController.text.trim(),
       notes: _notesController.text.trim(),
       type: _type,
@@ -102,7 +110,7 @@ class _AddMealSheetState extends State<AddMealSheet> {
                 ),
               ),
               Text(
-                'Add a meal',
+                widget.meal == null ? 'Add a meal' : 'Edit meal',
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
               const SizedBox(height: 20),
@@ -172,7 +180,7 @@ class _AddMealSheetState extends State<AddMealSheet> {
               AppButton(
                 onPressed: _submit,
                 icon: Icons.add,
-                label: 'Add to plan',
+                label: widget.meal == null ? 'Add to plan' : 'Save changes',
               ),
             ],
           ),

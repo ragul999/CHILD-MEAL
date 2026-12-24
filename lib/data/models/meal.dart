@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 
 enum MealType {
   breakfast('Breakfast', Icons.wb_sunny_outlined),
+  morningSnack('Morning snack', Icons.cookie_outlined),
   lunch('Lunch', Icons.lunch_dining_outlined),
+  eveningSnack('Evening snack', Icons.cookie_outlined),
   dinner('Dinner', Icons.dinner_dining_outlined),
   snack('Snack', Icons.cookie_outlined);
 

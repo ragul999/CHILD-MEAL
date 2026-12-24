@@ -1,84 +1,103 @@
-import 'dart:convert';
-
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:path/path.dart';
+import 'package:sqflite/sqflite.dart';
 
 import '../models/meal.dart';
 
 class MealPlanRepository {
-  static const _storageKey = 'child_meal_planner.meals';
+  MealPlanRepository({Database? database}) : _database = database;
+
+  Database? _database;
+
+  Future<Database> get database async {
+    if (_database != null) {
+      await ensureSchema(_database!);
+      return _database!;
+    }
+    final databasePath = await getDatabasesPath();
+    _database = await openDatabase(
+      join(databasePath, 'child_meal_planner.db'),
+      version: 1,
+      onCreate: (database, _) async {
+        await _createTable(database);
+      },
+    );
+    return _database!;
+  }
+
+  Future<void> ensureSchema(Database database) async {
+    await _createTable(database);
+  }
+
+  Future<void> _createTable(Database database) async {
+    await database.execute('''
+      CREATE TABLE IF NOT EXISTS planned_meals (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        notes TEXT NOT NULL,
+        meal_type TEXT NOT NULL,
+        planned_date TEXT NOT NULL,
+        prep_minutes INTEGER NOT NULL,
+        ingredients TEXT NOT NULL,
+        is_done INTEGER NOT NULL DEFAULT 0
+      )
+    ''');
+  }
 
   Future<List<Meal>> loadMeals() async {
-    final preferences = await SharedPreferences.getInstance();
-    final stored = preferences.getStringList(_storageKey);
-    if (stored == null) {
-      final seedMeals = _seedMeals();
-      await saveMeals(seedMeals);
-      return seedMeals;
-    }
-
-    return stored
-        .map((item) => Meal.fromJson(jsonDecode(item) as Map<String, Object?>))
-        .toList();
+    final db = await database;
+    final rows = await db.query('planned_meals', orderBy: 'planned_date ASC');
+    return rows.map(_fromMap).toList();
   }
 
-  Future<void> saveMeals(List<Meal> meals) async {
-    final preferences = await SharedPreferences.getInstance();
-    final encoded = meals
-        .map((meal) => jsonEncode(meal.toJson()))
-        .toList(growable: false);
-    final saved = await preferences.setStringList(_storageKey, encoded);
-    if (!saved) {
-      throw StateError('The meal plan could not be saved.');
-    }
+  Future<Meal> addMeal(Meal meal) async {
+    final db = await database;
+    await db.insert(
+      'planned_meals',
+      _toMap(meal),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+    return meal;
   }
 
-  List<Meal> _seedMeals() {
-    final today = Meal.normalizeDate(DateTime.now());
-    final tomorrow = today.add(const Duration(days: 1));
-    final nextDay = today.add(const Duration(days: 2));
+  Future<void> updateMeal(Meal meal) async {
+    final db = await database;
+    await db.update(
+      'planned_meals',
+      _toMap(meal),
+      where: 'id = ?',
+      whereArgs: [meal.id],
+    );
+  }
 
-    return [
-      Meal(
-        id: 'seed-breakfast',
-        title: 'Berry banana oats',
-        notes: 'Soft oats with mashed banana and berries.',
-        type: MealType.breakfast,
-        date: today,
-        prepMinutes: 10,
-        ingredients: const ['Rolled oats', 'Banana', 'Berries'],
-      ),
-      Meal(
-        id: 'seed-lunch',
-        title: 'Rainbow veggie wraps',
-        notes: 'Cut into small pinwheels for easy eating.',
-        type: MealType.lunch,
-        date: today,
-        prepMinutes: 15,
-        ingredients: const [
-          'Wholewheat wrap',
-          'Cream cheese',
-          'Carrot',
-          'Cucumber',
-        ],
-      ),
-      Meal(
-        id: 'seed-dinner',
-        title: 'Mini chicken rice bowls',
-        notes: 'Serve the vegetables separately if preferred.',
-        type: MealType.dinner,
-        date: tomorrow,
-        prepMinutes: 25,
-        ingredients: const ['Chicken', 'Rice', 'Peas', 'Sweetcorn'],
-      ),
-      Meal(
-        id: 'seed-snack',
-        title: 'Apple yogurt dip',
-        notes: 'Thin apple slices with a creamy yogurt dip.',
-        type: MealType.snack,
-        date: nextDay,
-        prepMinutes: 5,
-        ingredients: const ['Apple', 'Plain yogurt', 'Cinnamon'],
-      ),
-    ];
+  Future<void> deleteMeal(String id) async {
+    final db = await database;
+    await db.delete('planned_meals', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Map<String, Object?> _toMap(Meal meal) {
+    return {
+      'id': meal.id,
+      'title': meal.title,
+      'notes': meal.notes,
+      'meal_type': meal.type.name,
+      'planned_date': Meal.normalizeDate(meal.date).toIso8601String(),
+      'prep_minutes': meal.prepMinutes,
+      'ingredients': meal.ingredients.join('|'),
+      'is_done': meal.isDone ? 1 : 0,
+    };
+  }
+
+  Meal _fromMap(Map<String, Object?> map) {
+    final ingredients = map['ingredients'] as String;
+    return Meal(
+      id: map['id'] as String,
+      title: map['title'] as String,
+      notes: map['notes'] as String,
+      type: MealType.values.byName(map['meal_type'] as String),
+      date: DateTime.parse(map['planned_date'] as String),
+      prepMinutes: map['prep_minutes'] as int,
+      ingredients: ingredients.isEmpty ? const [] : ingredients.split('|'),
+      isDone: (map['is_done'] as int) == 1,
+    );
   }
 }
