@@ -93,4 +93,9 @@ class ChildProfileRepository {
     final db = await database;
     await db.delete('child_profiles', where: 'id = ?', whereArgs: [id]);
   }
+
+  Future<void> clearAll() async {
+    final db = await database;
+    await db.delete('child_profiles');
+  }
 }

@@ -40,6 +40,12 @@ class WaterRepository {
     return rows.map(WaterRecord.fromMap).toList();
   }
 
+  Future<List<WaterRecord>> loadAllRecords() async {
+    final db = await database;
+    final rows = await db.query('water_records', orderBy: 'recorded_at ASC');
+    return rows.map(WaterRecord.fromMap).toList();
+  }
+
   Future<WaterRecord> addRecord({
     required DateTime date,
     required int amountMl,
@@ -58,6 +64,11 @@ class WaterRepository {
   Future<void> deleteRecord(int id) async {
     final db = await database;
     await db.delete('water_records', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> clearAll() async {
+    final db = await database;
+    await db.delete('water_records');
   }
 
   Future<int> loadTarget() async {

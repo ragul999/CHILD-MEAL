@@ -14,11 +14,13 @@ class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
     required this.controller,
     required this.profileRepository,
+    this.profileId,
     super.key,
   });
 
   final MealPlanController controller;
   final ChildProfileRepository profileRepository;
+  final int? profileId;
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
@@ -39,7 +41,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
       final profiles = await widget.profileRepository.loadProfiles();
       if (mounted) {
         setState(() {
-          _profile = profiles.isEmpty ? null : profiles.first;
+          if (widget.profileId == null) {
+            _profile = profiles.isEmpty ? null : profiles.first;
+          } else {
+            final matches = profiles
+                .where((profile) => profile.id == widget.profileId)
+                .toList();
+            _profile = matches.isEmpty ? null : matches.first;
+          }
           _loading = false;
         });
       }

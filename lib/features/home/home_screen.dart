@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../../data/models/meal.dart';
+import '../../data/models/app_settings.dart';
 import '../../data/repositories/child_profile_repository.dart';
 import '../../data/repositories/growth_repository.dart';
 import '../../data/repositories/food_diary_repository.dart';
 import '../../data/repositories/shopping_list_repository.dart';
 import '../../data/repositories/water_repository.dart';
+import '../../data/repositories/settings_repository.dart';
+import '../../data/repositories/data_backup_repository.dart';
 import '../../data/repositories/favorites_repository.dart';
 import '../../data/repositories/reminder_settings_repository.dart';
 import '../../data/services/notification_service.dart';
@@ -17,6 +20,7 @@ import '../hydration/hydration_screen.dart';
 import '../favorites/favorites_screen.dart';
 import '../reminders/reminder_settings_screen.dart';
 import '../reports/weekly_report_screen.dart';
+import '../settings/settings_screen.dart';
 import 'ideas_screen.dart';
 import '../shopping/shopping_screen.dart';
 import 'dashboard_screen.dart';
@@ -31,6 +35,8 @@ class HomeScreen extends StatefulWidget {
     required this.growthRepository,
     required this.foodDiaryRepository,
     required this.waterRepository,
+    required this.settingsRepository,
+    required this.onThemeChanged,
     super.key,
   });
 
@@ -40,6 +46,8 @@ class HomeScreen extends StatefulWidget {
   final GrowthRepository growthRepository;
   final FoodDiaryRepository foodDiaryRepository;
   final WaterRepository waterRepository;
+  final SettingsRepository settingsRepository;
+  final ValueChanged<AppThemePreference> onThemeChanged;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -47,9 +55,23 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
+  int? _activeProfileId;
   final _favoritesRepository = FavoritesRepository();
   final _reminderSettingsRepository = ReminderSettingsRepository();
   final _notificationService = NotificationService();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSettings();
+  }
+
+  Future<void> _loadSettings() async {
+    final settings = await widget.settingsRepository.load();
+    if (mounted) {
+      setState(() => _activeProfileId = settings.activeProfileId);
+    }
+  }
 
   Future<void> _addTodayMeal() async {
     final meal = await showAddMealSheet(
@@ -85,6 +107,28 @@ class _HomeScreenState extends State<HomeScreen> {
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
             actions: [
+              IconButton(
+                tooltip: 'Settings',
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => SettingsScreen(
+                      settingsRepository: widget.settingsRepository,
+                      profileRepository: widget.childProfileRepository,
+                      backupRepository: DataBackupRepository(
+                        profileRepository: widget.childProfileRepository,
+                        mealRepository: widget.controller.repository,
+                        diaryRepository: widget.foodDiaryRepository,
+                        waterRepository: widget.waterRepository,
+                      ),
+                      onThemeChanged: widget.onThemeChanged,
+                      onProfileChanged: (profileId) {
+                        setState(() => _activeProfileId = profileId);
+                      },
+                    ),
+                  ),
+                ),
+                icon: const Icon(Icons.settings_outlined),
+              ),
               IconButton(
                 tooltip: 'Favorite recipes',
                 onPressed: () => Navigator.of(context).push(
@@ -147,6 +191,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           DashboardScreen(
                             controller: controller,
                             profileRepository: widget.childProfileRepository,
+                            profileId: _activeProfileId,
                           ),
                           TodayScreen(controller: controller),
                           PlannerScreen(controller: controller),

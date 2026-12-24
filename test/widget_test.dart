@@ -21,6 +21,7 @@ import 'package:child_meal_planner/data/models/food_diary_entry.dart';
 import 'package:child_meal_planner/data/models/grocery_item.dart';
 import 'package:child_meal_planner/data/models/reminder_settings.dart';
 import 'package:child_meal_planner/data/models/weekly_report.dart';
+import 'package:child_meal_planner/data/models/app_settings.dart';
 import 'package:child_meal_planner/data/repositories/auth_repository.dart';
 import 'package:child_meal_planner/data/repositories/child_profile_repository.dart';
 import 'package:child_meal_planner/data/repositories/meal_plan_repository.dart';
@@ -38,6 +39,8 @@ import 'package:child_meal_planner/data/repositories/shopping_list_repository.da
 import 'package:child_meal_planner/data/repositories/reminder_settings_repository.dart';
 import 'package:child_meal_planner/data/repositories/favorites_repository.dart';
 import 'package:child_meal_planner/data/repositories/recipe_catalog.dart';
+import 'package:child_meal_planner/data/repositories/settings_repository.dart';
+import 'package:child_meal_planner/data/repositories/data_backup_repository.dart';
 import 'package:child_meal_planner/data/repositories/smart_suggestion_repository.dart';
 import 'package:child_meal_planner/data/repositories/onboarding_repository.dart';
 import 'package:child_meal_planner/features/auth/auth_screen.dart';
@@ -983,5 +986,80 @@ void main() {
     final pdf = await buildWeeklyReportPdf(report);
     expect(pdf, isNotEmpty);
     expect(pdf.take(4), [0x25, 0x50, 0x44, 0x46]);
+  });
+
+  test('settings persist theme and active profile', () async {
+    SharedPreferences.setMockInitialValues({});
+    final repository = SettingsRepository();
+
+    await repository.saveTheme(AppThemePreference.dark);
+    await repository.saveActiveProfile(12);
+    final settings = await repository.load();
+
+    expect(settings.theme, AppThemePreference.dark);
+    expect(settings.activeProfileId, 12);
+  });
+
+  test('data backup exports and restores local data', () async {
+    sqfliteFfiInit();
+    final database = await databaseFactoryFfi.openDatabase(
+      inMemoryDatabasePath,
+    );
+    final profiles = ChildProfileRepository(database: database);
+    final meals = MealPlanRepository(database: database);
+    final diary = FoodDiaryRepository(database: database);
+    final water = WaterRepository(database: database);
+    await profiles.ensureSchema(database);
+    await meals.ensureSchema(database);
+    await diary.ensureSchema(database);
+    await water.ensureSchema(database);
+    final backup = DataBackupRepository(
+      profileRepository: profiles,
+      mealRepository: meals,
+      diaryRepository: diary,
+      waterRepository: water,
+    );
+
+    await profiles.addProfile(
+      name: 'Mia',
+      dateOfBirth: DateTime(2020, 5, 10),
+      dietaryPreferences: const ['Vegetarian'],
+      allergies: const ['Milk'],
+    );
+    await meals.addMeal(
+      Meal(
+        id: 'meal-1',
+        title: 'Idli',
+        notes: '',
+        type: MealType.breakfast,
+        date: DateTime(2026, 12, 24),
+        prepMinutes: 20,
+        ingredients: const ['Rice'],
+      ),
+    );
+    await diary.addEntry(
+      FoodDiaryEntry(
+        id: 0,
+        title: 'Idli',
+        quantity: '2 pieces',
+        mealType: MealType.breakfast,
+        consumedAt: DateTime(2026, 12, 24, 8),
+        notes: '',
+      ),
+    );
+    await water.addRecord(date: DateTime(2026, 12, 24, 9), amountMl: 250);
+
+    final json = await backup.exportJson();
+    await profiles.clearAll();
+    await meals.clearAll();
+    await diary.clearAll();
+    await water.clearAll();
+    await backup.restoreJson(json);
+
+    expect((await profiles.loadProfiles()).single.name, 'Mia');
+    expect((await meals.loadMeals()).single.title, 'Idli');
+    expect((await diary.loadEntries()).single.quantity, '2 pieces');
+    expect((await water.loadAllRecords()).single.amountMl, 250);
+    await database.close();
   });
 }

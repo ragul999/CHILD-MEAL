@@ -7,6 +7,7 @@ class MealPlanController extends ChangeNotifier {
   MealPlanController(this._repository);
 
   final MealPlanRepository _repository;
+  MealPlanRepository get repository => _repository;
   List<Meal> _meals = [];
   bool _isLoading = true;
   String? _error;

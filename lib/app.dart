@@ -7,13 +7,15 @@ import 'data/repositories/food_diary_repository.dart';
 import 'data/repositories/water_repository.dart';
 import 'data/repositories/growth_repository.dart';
 import 'data/repositories/onboarding_repository.dart';
+import 'data/repositories/settings_repository.dart';
+import 'data/models/app_settings.dart';
 import 'features/auth/auth_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/meal_plan/meal_plan_controller.dart';
 import 'features/onboarding/onboarding_screen.dart';
 import 'features/splash/splash_screen.dart';
 
-class ChildMealPlannerApp extends StatelessWidget {
+class ChildMealPlannerApp extends StatefulWidget {
   const ChildMealPlannerApp({
     required this.controller,
     required this.onboardingRepository,
@@ -24,6 +26,7 @@ class ChildMealPlannerApp extends StatelessWidget {
     required this.foodDiaryRepository,
     required this.waterRepository,
     required this.growthRepository,
+    required this.settingsRepository,
     super.key,
   });
 
@@ -36,6 +39,39 @@ class ChildMealPlannerApp extends StatelessWidget {
   final FoodDiaryRepository foodDiaryRepository;
   final WaterRepository waterRepository;
   final GrowthRepository growthRepository;
+  final SettingsRepository settingsRepository;
+
+  @override
+  State<ChildMealPlannerApp> createState() => _ChildMealPlannerAppState();
+}
+
+class _ChildMealPlannerAppState extends State<ChildMealPlannerApp> {
+  ThemeMode _themeMode = ThemeMode.system;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTheme();
+  }
+
+  Future<void> _loadTheme() async {
+    final settings = await widget.settingsRepository.load();
+    if (mounted) {
+      setState(() => _themeMode = _toThemeMode(settings.theme));
+    }
+  }
+
+  ThemeMode _toThemeMode(AppThemePreference preference) {
+    return switch (preference) {
+      AppThemePreference.system => ThemeMode.system,
+      AppThemePreference.light => ThemeMode.light,
+      AppThemePreference.dark => ThemeMode.dark,
+    };
+  }
+
+  void _onThemeChanged(AppThemePreference preference) {
+    setState(() => _themeMode = _toThemeMode(preference));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,17 +80,19 @@ class ChildMealPlannerApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.system,
+      themeMode: _themeMode,
       home: _AppEntry(
-        controller: controller,
-        onboardingRepository: onboardingRepository,
-        onboardingCompleted: onboardingCompleted,
-        authRepository: authRepository,
-        authenticated: authenticated,
-        childProfileRepository: childProfileRepository,
-        foodDiaryRepository: foodDiaryRepository,
-        waterRepository: waterRepository,
-        growthRepository: growthRepository,
+        controller: widget.controller,
+        onboardingRepository: widget.onboardingRepository,
+        onboardingCompleted: widget.onboardingCompleted,
+        authRepository: widget.authRepository,
+        authenticated: widget.authenticated,
+        childProfileRepository: widget.childProfileRepository,
+        foodDiaryRepository: widget.foodDiaryRepository,
+        waterRepository: widget.waterRepository,
+        growthRepository: widget.growthRepository,
+        settingsRepository: widget.settingsRepository,
+        onThemeChanged: _onThemeChanged,
       ),
     );
   }
@@ -71,6 +109,8 @@ class _AppEntry extends StatefulWidget {
     required this.foodDiaryRepository,
     required this.waterRepository,
     required this.growthRepository,
+    required this.settingsRepository,
+    required this.onThemeChanged,
   });
 
   final MealPlanController controller;
@@ -82,6 +122,8 @@ class _AppEntry extends StatefulWidget {
   final FoodDiaryRepository foodDiaryRepository;
   final WaterRepository waterRepository;
   final GrowthRepository growthRepository;
+  final SettingsRepository settingsRepository;
+  final ValueChanged<AppThemePreference> onThemeChanged;
 
   @override
   State<_AppEntry> createState() => _AppEntryState();
@@ -130,6 +172,8 @@ class _AppEntryState extends State<_AppEntry> {
         foodDiaryRepository: widget.foodDiaryRepository,
         waterRepository: widget.waterRepository,
         growthRepository: widget.growthRepository,
+        settingsRepository: widget.settingsRepository,
+        onThemeChanged: widget.onThemeChanged,
       ),
     };
   }

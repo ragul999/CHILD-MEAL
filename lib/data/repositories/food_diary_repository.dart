@@ -60,4 +60,9 @@ class FoodDiaryRepository {
     final db = await database;
     await db.delete('food_diary_entries', where: 'id = ?', whereArgs: [id]);
   }
+
+  Future<void> clearAll() async {
+    final db = await database;
+    await db.delete('food_diary_entries');
+  }
 }

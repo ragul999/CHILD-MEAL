@@ -8,6 +8,7 @@ import 'data/repositories/water_repository.dart';
 import 'data/repositories/growth_repository.dart';
 import 'data/repositories/meal_plan_repository.dart';
 import 'data/repositories/onboarding_repository.dart';
+import 'data/repositories/settings_repository.dart';
 import 'features/meal_plan/meal_plan_controller.dart';
 
 Future<void> main() async {
@@ -15,6 +16,7 @@ Future<void> main() async {
   final controller = MealPlanController(MealPlanRepository());
   final onboardingRepository = OnboardingRepository();
   final authRepository = AuthRepository();
+  final settingsRepository = SettingsRepository();
   final childProfileRepository = ChildProfileRepository();
   final foodDiaryRepository = FoodDiaryRepository(
     database: await childProfileRepository.database,
@@ -39,6 +41,7 @@ Future<void> main() async {
       foodDiaryRepository: foodDiaryRepository,
       waterRepository: waterRepository,
       growthRepository: growthRepository,
+      settingsRepository: settingsRepository,
     ),
   );
 }

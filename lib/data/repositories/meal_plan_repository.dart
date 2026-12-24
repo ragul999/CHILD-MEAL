@@ -74,6 +74,11 @@ class MealPlanRepository {
     await db.delete('planned_meals', where: 'id = ?', whereArgs: [id]);
   }
 
+  Future<void> clearAll() async {
+    final db = await database;
+    await db.delete('planned_meals');
+  }
+
   Future<void> copyMeal({
     required Meal meal,
     required DateTime targetDate,
