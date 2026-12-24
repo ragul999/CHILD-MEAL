@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'app.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/child_profile_repository.dart';
+import 'data/repositories/water_repository.dart';
 import 'data/repositories/growth_repository.dart';
 import 'data/repositories/meal_plan_repository.dart';
 import 'data/repositories/onboarding_repository.dart';
@@ -14,6 +15,9 @@ Future<void> main() async {
   final onboardingRepository = OnboardingRepository();
   final authRepository = AuthRepository();
   final childProfileRepository = ChildProfileRepository();
+  final waterRepository = WaterRepository(
+    database: await childProfileRepository.database,
+  );
   final growthRepository = GrowthRepository(
     database: await childProfileRepository.database,
   );
@@ -28,6 +32,7 @@ Future<void> main() async {
       authRepository: authRepository,
       authenticated: authenticated,
       childProfileRepository: childProfileRepository,
+      waterRepository: waterRepository,
       growthRepository: growthRepository,
     ),
   );

@@ -28,6 +28,7 @@ import 'package:child_meal_planner/data/repositories/indian_dinner_database.dart
 import 'package:child_meal_planner/data/repositories/healthy_snack_database.dart';
 import 'package:child_meal_planner/data/repositories/favorites_repository.dart';
 import 'package:child_meal_planner/data/repositories/nutrition_estimator.dart';
+import 'package:child_meal_planner/data/repositories/water_repository.dart';
 import 'package:child_meal_planner/data/repositories/smart_suggestion_repository.dart';
 import 'package:child_meal_planner/data/repositories/onboarding_repository.dart';
 import 'package:child_meal_planner/features/auth/auth_screen.dart';
@@ -745,5 +746,30 @@ void main() {
     await tester.pump();
     expect(selected, FoodPlateGroup.protein);
     expect(find.text('Protein'), findsWidgets);
+  });
+
+  test('water records persist and calculate daily totals', () async {
+    sqfliteFfiInit();
+    final database = await databaseFactoryFfi.openDatabase(
+      inMemoryDatabasePath,
+    );
+    final repository = WaterRepository(database: database);
+    await repository.ensureSchema(database);
+    await repository.addRecord(date: DateTime(2026, 12, 24, 8), amountMl: 250);
+    await repository.addRecord(date: DateTime(2026, 12, 24, 12), amountMl: 350);
+
+    final records = await repository.loadRecords(DateTime(2026, 12, 24));
+    expect(records, hasLength(2));
+    expect(repository.totalFor(records), 600);
+    await database.close();
+  });
+
+  test('hydration target persists locally', () async {
+    SharedPreferences.setMockInitialValues({});
+    final repository = WaterRepository();
+
+    expect(await repository.loadTarget(), 1200);
+    await repository.saveTarget(1500);
+    expect(await repository.loadTarget(), 1500);
   });
 }

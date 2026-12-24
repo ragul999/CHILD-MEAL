@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import '../../data/models/meal.dart';
 import '../../data/repositories/child_profile_repository.dart';
 import '../../data/repositories/growth_repository.dart';
+import '../../data/repositories/water_repository.dart';
 import '../meal_plan/meal_plan_controller.dart';
 import '../meal_plan/widgets/add_meal_sheet.dart';
 import '../profiles/profiles_screen.dart';
+import '../hydration/hydration_screen.dart';
 import 'ideas_screen.dart';
 import '../shopping/shopping_screen.dart';
 import 'dashboard_screen.dart';
@@ -18,6 +20,7 @@ class HomeScreen extends StatefulWidget {
     required this.onLogout,
     required this.childProfileRepository,
     required this.growthRepository,
+    required this.waterRepository,
     super.key,
   });
 
@@ -25,6 +28,7 @@ class HomeScreen extends StatefulWidget {
   final VoidCallback onLogout;
   final ChildProfileRepository childProfileRepository;
   final GrowthRepository growthRepository;
+  final WaterRepository waterRepository;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -54,6 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
           'Meals',
           'Planner',
           'Ideas',
+          'Hydration',
           'Shopping',
           'Profile',
         ];
@@ -100,6 +105,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             controller: controller,
                             profileRepository: widget.childProfileRepository,
                           ),
+                          HydrationScreen(repository: widget.waterRepository),
                           const ShoppingScreen(),
                           ProfilesScreen(
                             repository: widget.childProfileRepository,
@@ -142,6 +148,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: Icon(Icons.lightbulb_outline),
                 selectedIcon: Icon(Icons.lightbulb),
                 label: 'Ideas',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.water_drop_outlined),
+                selectedIcon: Icon(Icons.water_drop),
+                label: 'Hydration',
               ),
               NavigationDestination(
                 icon: Icon(Icons.shopping_cart_outlined),

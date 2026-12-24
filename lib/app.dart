@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'core/theme/app_theme.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/child_profile_repository.dart';
+import 'data/repositories/water_repository.dart';
 import 'data/repositories/growth_repository.dart';
 import 'data/repositories/onboarding_repository.dart';
 import 'features/auth/auth_screen.dart';
@@ -19,6 +20,7 @@ class ChildMealPlannerApp extends StatelessWidget {
     required this.authRepository,
     required this.authenticated,
     required this.childProfileRepository,
+    required this.waterRepository,
     required this.growthRepository,
     super.key,
   });
@@ -29,6 +31,7 @@ class ChildMealPlannerApp extends StatelessWidget {
   final AuthRepository authRepository;
   final bool authenticated;
   final ChildProfileRepository childProfileRepository;
+  final WaterRepository waterRepository;
   final GrowthRepository growthRepository;
 
   @override
@@ -46,6 +49,7 @@ class ChildMealPlannerApp extends StatelessWidget {
         authRepository: authRepository,
         authenticated: authenticated,
         childProfileRepository: childProfileRepository,
+        waterRepository: waterRepository,
         growthRepository: growthRepository,
       ),
     );
@@ -60,6 +64,7 @@ class _AppEntry extends StatefulWidget {
     required this.authRepository,
     required this.authenticated,
     required this.childProfileRepository,
+    required this.waterRepository,
     required this.growthRepository,
   });
 
@@ -69,6 +74,7 @@ class _AppEntry extends StatefulWidget {
   final AuthRepository authRepository;
   final bool authenticated;
   final ChildProfileRepository childProfileRepository;
+  final WaterRepository waterRepository;
   final GrowthRepository growthRepository;
 
   @override
@@ -115,6 +121,7 @@ class _AppEntryState extends State<_AppEntry> {
         controller: widget.controller,
         onLogout: _logout,
         childProfileRepository: widget.childProfileRepository,
+        waterRepository: widget.waterRepository,
         growthRepository: widget.growthRepository,
       ),
     };
