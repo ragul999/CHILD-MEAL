@@ -12,6 +12,7 @@ import 'package:child_meal_planner/data/models/food.dart';
 import 'package:child_meal_planner/data/models/breakfast_recipe.dart';
 import 'package:child_meal_planner/data/models/lunch_recipe.dart';
 import 'package:child_meal_planner/data/models/dinner_recipe.dart';
+import 'package:child_meal_planner/data/models/snack_recipe.dart';
 import 'package:child_meal_planner/data/repositories/auth_repository.dart';
 import 'package:child_meal_planner/data/repositories/child_profile_repository.dart';
 import 'package:child_meal_planner/data/repositories/growth_repository.dart';
@@ -19,6 +20,7 @@ import 'package:child_meal_planner/data/repositories/food_database.dart';
 import 'package:child_meal_planner/data/repositories/indian_breakfast_database.dart';
 import 'package:child_meal_planner/data/repositories/indian_lunch_database.dart';
 import 'package:child_meal_planner/data/repositories/indian_dinner_database.dart';
+import 'package:child_meal_planner/data/repositories/healthy_snack_database.dart';
 import 'package:child_meal_planner/data/repositories/onboarding_repository.dart';
 import 'package:child_meal_planner/features/auth/auth_screen.dart';
 import 'package:child_meal_planner/features/home/dashboard_screen.dart';
@@ -473,5 +475,38 @@ void main() {
     expect(restored.ingredients, original.ingredients);
     expect(restored.instructions, original.instructions);
     expect(restored.allergens, contains(Allergen.fish));
+  });
+
+  test('healthy snack database contains at least 20 recipes', () {
+    expect(HealthySnackDatabase.recipes.length, greaterThanOrEqualTo(20));
+  });
+
+  test('healthy snack database includes requested snack types', () {
+    const database = HealthySnackDatabase();
+    expect(database.findById('apple-banana-fruit-cup'), isNotNull);
+    expect(database.findById('roasted-chana'), isNotNull);
+    expect(database.findById('papaya-yogurt-cup'), isNotNull);
+    expect(database.findById('ragi-cookies'), isNotNull);
+  });
+
+  test('snack recipes include ingredients and preparation steps', () {
+    const database = HealthySnackDatabase();
+    final recipe = database.findById('roasted-chana')!;
+
+    expect(recipe.ingredients, isNotEmpty);
+    expect(recipe.instructions, isNotEmpty);
+    expect(recipe.instructions.every((step) => step.trim().isNotEmpty), isTrue);
+    expect(recipe.prepMinutes, greaterThan(0));
+  });
+
+  test('snack recipe JSON round trip preserves preparation details', () {
+    const database = HealthySnackDatabase();
+    final original = database.findById('banana-yogurt-dip')!;
+    final restored = SnackRecipe.fromJson(original.toJson());
+
+    expect(restored.name, original.name);
+    expect(restored.ingredients, original.ingredients);
+    expect(restored.instructions, original.instructions);
+    expect(restored.isHomemade, original.isHomemade);
   });
 }
