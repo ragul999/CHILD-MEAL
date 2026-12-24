@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'core/theme/app_theme.dart';
 import 'data/repositories/auth_repository.dart';
+import 'data/repositories/child_profile_repository.dart';
 import 'data/repositories/onboarding_repository.dart';
 import 'features/auth/auth_screen.dart';
 import 'features/home/home_screen.dart';
@@ -16,6 +17,7 @@ class ChildMealPlannerApp extends StatelessWidget {
     required this.onboardingCompleted,
     required this.authRepository,
     required this.authenticated,
+    required this.childProfileRepository,
     super.key,
   });
 
@@ -24,6 +26,7 @@ class ChildMealPlannerApp extends StatelessWidget {
   final bool onboardingCompleted;
   final AuthRepository authRepository;
   final bool authenticated;
+  final ChildProfileRepository childProfileRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +42,7 @@ class ChildMealPlannerApp extends StatelessWidget {
         onboardingCompleted: onboardingCompleted,
         authRepository: authRepository,
         authenticated: authenticated,
+        childProfileRepository: childProfileRepository,
       ),
     );
   }
@@ -51,6 +55,7 @@ class _AppEntry extends StatefulWidget {
     required this.onboardingCompleted,
     required this.authRepository,
     required this.authenticated,
+    required this.childProfileRepository,
   });
 
   final MealPlanController controller;
@@ -58,6 +63,7 @@ class _AppEntry extends StatefulWidget {
   final bool onboardingCompleted;
   final AuthRepository authRepository;
   final bool authenticated;
+  final ChildProfileRepository childProfileRepository;
 
   @override
   State<_AppEntry> createState() => _AppEntryState();
@@ -99,7 +105,11 @@ class _AppEntryState extends State<_AppEntry> {
         repository: widget.authRepository,
         onAuthenticated: _showHome,
       ),
-      _ => HomeScreen(controller: widget.controller, onLogout: _logout),
+      _ => HomeScreen(
+        controller: widget.controller,
+        onLogout: _logout,
+        childProfileRepository: widget.childProfileRepository,
+      ),
     };
   }
 }

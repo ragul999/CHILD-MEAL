@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../data/models/meal.dart';
+import '../../data/repositories/child_profile_repository.dart';
 import '../meal_plan/meal_plan_controller.dart';
 import '../meal_plan/widgets/add_meal_sheet.dart';
+import '../profiles/profiles_screen.dart';
 import 'ideas_screen.dart';
 import 'planner_screen.dart';
 import 'today_screen.dart';
@@ -11,11 +13,13 @@ class HomeScreen extends StatefulWidget {
   const HomeScreen({
     required this.controller,
     required this.onLogout,
+    required this.childProfileRepository,
     super.key,
   });
 
   final MealPlanController controller;
   final VoidCallback onLogout;
+  final ChildProfileRepository childProfileRepository;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -40,7 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
       animation: widget.controller,
       builder: (_, _) {
         final controller = widget.controller;
-        final titles = ['Today', 'Planner', 'Ideas'];
+        final titles = ['Today', 'Planner', 'Ideas', 'Profiles'];
 
         return Scaffold(
           appBar: AppBar(
@@ -77,6 +81,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           TodayScreen(controller: controller),
                           PlannerScreen(controller: controller),
                           IdeasScreen(controller: controller),
+                          ProfilesScreen(
+                            repository: widget.childProfileRepository,
+                          ),
                         ],
                       ),
                     ),
@@ -109,6 +116,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: Icon(Icons.lightbulb_outline),
                 selectedIcon: Icon(Icons.lightbulb),
                 label: 'Ideas',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.people_outline),
+                selectedIcon: Icon(Icons.people),
+                label: 'Profiles',
               ),
             ],
           ),

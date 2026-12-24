@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import 'app.dart';
 import 'data/repositories/auth_repository.dart';
+import 'data/repositories/child_profile_repository.dart';
 import 'data/repositories/meal_plan_repository.dart';
 import 'data/repositories/onboarding_repository.dart';
 import 'features/meal_plan/meal_plan_controller.dart';
@@ -11,6 +12,7 @@ Future<void> main() async {
   final controller = MealPlanController(MealPlanRepository());
   final onboardingRepository = OnboardingRepository();
   final authRepository = AuthRepository();
+  final childProfileRepository = ChildProfileRepository();
   await controller.load();
   final onboardingCompleted = await onboardingRepository.isCompleted();
   final authenticated = await authRepository.isAuthenticated();
@@ -21,6 +23,7 @@ Future<void> main() async {
       onboardingCompleted: onboardingCompleted,
       authRepository: authRepository,
       authenticated: authenticated,
+      childProfileRepository: childProfileRepository,
     ),
   );
 }

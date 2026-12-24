@@ -4,7 +4,9 @@ import 'package:child_meal_planner/core/widgets/app_button.dart';
 import 'package:child_meal_planner/core/widgets/app_card.dart';
 import 'package:child_meal_planner/core/widgets/healthy_food_illustration.dart';
 import 'package:child_meal_planner/data/models/meal.dart';
+import 'package:child_meal_planner/data/models/child_profile.dart';
 import 'package:child_meal_planner/data/repositories/auth_repository.dart';
+import 'package:child_meal_planner/data/repositories/child_profile_repository.dart';
 import 'package:child_meal_planner/data/repositories/onboarding_repository.dart';
 import 'package:child_meal_planner/features/auth/auth_screen.dart';
 import 'package:child_meal_planner/features/onboarding/onboarding_screen.dart';
@@ -12,6 +14,7 @@ import 'package:child_meal_planner/features/splash/splash_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   test('meal JSON round trip preserves planner data', () {
@@ -180,5 +183,46 @@ void main() {
       password: 'secret-password',
     );
     expect(await repository.isAuthenticated(), isTrue);
+  });
+
+  test('child profiles persist in sqflite', () async {
+    sqfliteFfiInit();
+    final database = await databaseFactoryFfi.openDatabase(
+      inMemoryDatabasePath,
+    );
+    final repository = ChildProfileRepository(database: database);
+    await repository.ensureSchema(database);
+
+    final profile = await repository.addProfile(
+      name: 'Mia',
+      dateOfBirth: DateTime(2020, 5, 10),
+      dietaryPreferences: ['Vegetarian'],
+      allergies: ['Milk'],
+      imagePath: '/images/mia.jpg',
+    );
+    final loaded = await repository.loadProfiles();
+
+    expect(loaded, hasLength(1));
+    expect(loaded.single.name, 'Mia');
+    expect(loaded.single.age, profile.age);
+    expect(loaded.single.dietaryPreferences, ['Vegetarian']);
+    expect(loaded.single.allergies, ['Milk']);
+    expect(loaded.single.imagePath, '/images/mia.jpg');
+
+    await repository.deleteProfile(profile.id);
+    expect(await repository.loadProfiles(), isEmpty);
+    await database.close();
+  });
+
+  test('child profile calculates age', () {
+    final profile = ChildProfile(
+      id: 1,
+      name: 'Noah',
+      dateOfBirth: DateTime.now().subtract(const Duration(days: 365 * 6)),
+      dietaryPreferences: const [],
+      allergies: const [],
+    );
+
+    expect(profile.age, 5);
   });
 }
