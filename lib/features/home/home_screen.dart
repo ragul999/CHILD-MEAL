@@ -6,11 +6,17 @@ import '../../data/repositories/growth_repository.dart';
 import '../../data/repositories/food_diary_repository.dart';
 import '../../data/repositories/shopping_list_repository.dart';
 import '../../data/repositories/water_repository.dart';
+import '../../data/repositories/favorites_repository.dart';
+import '../../data/repositories/reminder_settings_repository.dart';
+import '../../data/services/notification_service.dart';
 import '../meal_plan/meal_plan_controller.dart';
 import '../meal_plan/widgets/add_meal_sheet.dart';
 import '../profiles/profiles_screen.dart';
 import '../diary/food_diary_screen.dart';
 import '../hydration/hydration_screen.dart';
+import '../favorites/favorites_screen.dart';
+import '../reminders/reminder_settings_screen.dart';
+import '../reports/weekly_report_screen.dart';
 import 'ideas_screen.dart';
 import '../shopping/shopping_screen.dart';
 import 'dashboard_screen.dart';
@@ -41,6 +47,9 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
+  final _favoritesRepository = FavoritesRepository();
+  final _reminderSettingsRepository = ReminderSettingsRepository();
+  final _notificationService = NotificationService();
 
   Future<void> _addTodayMeal() async {
     final meal = await showAddMealSheet(
@@ -76,6 +85,40 @@ class _HomeScreenState extends State<HomeScreen> {
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
             actions: [
+              IconButton(
+                tooltip: 'Favorite recipes',
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => FavoritesScreen(
+                      controller: widget.controller,
+                      repository: _favoritesRepository,
+                    ),
+                  ),
+                ),
+                icon: const Icon(Icons.favorite_outline),
+              ),
+              IconButton(
+                tooltip: 'Reminder settings',
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => ReminderSettingsScreen(
+                      settingsRepository: _reminderSettingsRepository,
+                      notificationService: _notificationService,
+                    ),
+                  ),
+                ),
+                icon: const Icon(Icons.notifications_outlined),
+              ),
+              IconButton(
+                tooltip: 'Weekly report',
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        WeeklyReportScreen(controller: widget.controller),
+                  ),
+                ),
+                icon: const Icon(Icons.assessment_outlined),
+              ),
               IconButton(
                 tooltip: 'Logout',
                 onPressed: widget.onLogout,

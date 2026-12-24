@@ -19,6 +19,8 @@ import 'package:child_meal_planner/data/models/nutrition_information.dart';
 import 'package:child_meal_planner/data/models/daily_nutrition.dart';
 import 'package:child_meal_planner/data/models/food_diary_entry.dart';
 import 'package:child_meal_planner/data/models/grocery_item.dart';
+import 'package:child_meal_planner/data/models/reminder_settings.dart';
+import 'package:child_meal_planner/data/models/weekly_report.dart';
 import 'package:child_meal_planner/data/repositories/auth_repository.dart';
 import 'package:child_meal_planner/data/repositories/child_profile_repository.dart';
 import 'package:child_meal_planner/data/repositories/meal_plan_repository.dart';
@@ -28,17 +30,20 @@ import 'package:child_meal_planner/data/repositories/indian_breakfast_database.d
 import 'package:child_meal_planner/data/repositories/indian_lunch_database.dart';
 import 'package:child_meal_planner/data/repositories/indian_dinner_database.dart';
 import 'package:child_meal_planner/data/repositories/healthy_snack_database.dart';
-import 'package:child_meal_planner/data/repositories/favorites_repository.dart';
 import 'package:child_meal_planner/data/repositories/nutrition_estimator.dart';
 import 'package:child_meal_planner/data/repositories/water_repository.dart';
 import 'package:child_meal_planner/data/repositories/food_diary_repository.dart';
 import 'package:child_meal_planner/data/repositories/grocery_list_generator.dart';
 import 'package:child_meal_planner/data/repositories/shopping_list_repository.dart';
+import 'package:child_meal_planner/data/repositories/reminder_settings_repository.dart';
+import 'package:child_meal_planner/data/repositories/favorites_repository.dart';
+import 'package:child_meal_planner/data/repositories/recipe_catalog.dart';
 import 'package:child_meal_planner/data/repositories/smart_suggestion_repository.dart';
 import 'package:child_meal_planner/data/repositories/onboarding_repository.dart';
 import 'package:child_meal_planner/features/auth/auth_screen.dart';
 import 'package:child_meal_planner/features/home/dashboard_screen.dart';
 import 'package:child_meal_planner/features/allergy/allergy_filter.dart';
+import 'package:child_meal_planner/features/reports/weekly_report_screen.dart';
 import 'package:child_meal_planner/features/onboarding/onboarding_screen.dart';
 import 'package:child_meal_planner/features/splash/splash_screen.dart';
 import 'package:flutter/material.dart';
@@ -906,5 +911,77 @@ void main() {
     expect(await repository.loadChecked(), contains('apple'));
     await repository.toggle('apple');
     expect(await repository.loadChecked(), isEmpty);
+  });
+
+  test('favorite recipes persist and catalog search works', () async {
+    SharedPreferences.setMockInitialValues({});
+    final repository = FavoritesRepository();
+    const catalog = RecipeCatalog();
+
+    await repository.toggle('rava-idli');
+    expect(await repository.isFavorite('rava-idli'), isTrue);
+    expect(
+      catalog.search('idli').map((recipe) => recipe.id),
+      contains('rava-idli'),
+    );
+
+    await repository.toggle('rava-idli');
+    expect(await repository.isFavorite('rava-idli'), isFalse);
+  });
+
+  test('reminder settings persist locally', () async {
+    SharedPreferences.setMockInitialValues({});
+    final repository = ReminderSettingsRepository();
+    const settings = ReminderSettings(
+      mealEnabled: true,
+      hydrationEnabled: true,
+      mealHour: 7,
+      mealMinute: 30,
+      hydrationHour: 11,
+      hydrationMinute: 15,
+    );
+
+    await repository.save(settings);
+    final loaded = await repository.load();
+    expect(loaded.mealEnabled, isTrue);
+    expect(loaded.hydrationEnabled, isTrue);
+    expect(loaded.mealHour, 7);
+    expect(loaded.mealMinute, 30);
+    expect(loaded.hydrationHour, 11);
+    expect(loaded.hydrationMinute, 15);
+  });
+
+  test('weekly report calculates totals and builds PDF', () async {
+    final report = WeeklyReport(
+      meals: [
+        Meal(
+          id: 'one',
+          title: 'Idli',
+          notes: '',
+          type: MealType.breakfast,
+          date: DateTime(2026, 12, 21),
+          prepMinutes: 20,
+          ingredients: const ['Rice', 'Dal'],
+          isDone: true,
+        ),
+        Meal(
+          id: 'two',
+          title: 'Khichdi',
+          notes: '',
+          type: MealType.lunch,
+          date: DateTime(2026, 12, 22),
+          prepMinutes: 30,
+          ingredients: const ['Rice', 'Vegetables'],
+        ),
+      ],
+    );
+
+    expect(report.plannedMeals, 2);
+    expect(report.completedMeals, 1);
+    expect(report.countFor(MealType.breakfast), 1);
+    expect(report.uniqueIngredients, 3);
+    final pdf = await buildWeeklyReportPdf(report);
+    expect(pdf, isNotEmpty);
+    expect(pdf.take(4), [0x25, 0x50, 0x44, 0x46]);
   });
 }
