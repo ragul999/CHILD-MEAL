@@ -13,6 +13,8 @@ import 'package:child_meal_planner/data/models/breakfast_recipe.dart';
 import 'package:child_meal_planner/data/models/lunch_recipe.dart';
 import 'package:child_meal_planner/data/models/dinner_recipe.dart';
 import 'package:child_meal_planner/data/models/snack_recipe.dart';
+import 'package:child_meal_planner/data/models/recipe_detail.dart';
+import 'package:child_meal_planner/data/models/nutrition_information.dart';
 import 'package:child_meal_planner/data/repositories/auth_repository.dart';
 import 'package:child_meal_planner/data/repositories/child_profile_repository.dart';
 import 'package:child_meal_planner/data/repositories/growth_repository.dart';
@@ -21,6 +23,7 @@ import 'package:child_meal_planner/data/repositories/indian_breakfast_database.d
 import 'package:child_meal_planner/data/repositories/indian_lunch_database.dart';
 import 'package:child_meal_planner/data/repositories/indian_dinner_database.dart';
 import 'package:child_meal_planner/data/repositories/healthy_snack_database.dart';
+import 'package:child_meal_planner/data/repositories/favorites_repository.dart';
 import 'package:child_meal_planner/data/repositories/onboarding_repository.dart';
 import 'package:child_meal_planner/features/auth/auth_screen.dart';
 import 'package:child_meal_planner/features/home/dashboard_screen.dart';
@@ -508,5 +511,41 @@ void main() {
     expect(restored.ingredients, original.ingredients);
     expect(restored.instructions, original.instructions);
     expect(restored.isHomemade, original.isHomemade);
+  });
+
+  test('recipe detail JSON round trip preserves nutrition and allergens', () {
+    final original = RecipeDetail(
+      id: 'idli',
+      name: 'Idli',
+      description: 'Steamed rice-lentil cakes.',
+      ingredients: const ['Idli batter'],
+      instructions: const ['Steam until firm.'],
+      prepMinutes: 20,
+      servings: 4,
+      nutrition: const NutritionInformation(
+        calories: 140,
+        proteinGrams: 5,
+        carbohydrateGrams: 28,
+        fatGrams: 1,
+        fiberGrams: 2,
+      ),
+      allergens: const [Allergen.milk],
+    );
+    final restored = RecipeDetail.fromJson(original.toJson());
+
+    expect(restored.name, original.name);
+    expect(restored.nutrition.calories, original.nutrition.calories);
+    expect(restored.allergens, contains(Allergen.milk));
+  });
+
+  test('favorites repository persists recipe IDs', () async {
+    SharedPreferences.setMockInitialValues({});
+    final repository = FavoritesRepository();
+
+    expect(await repository.isFavorite('idli'), isFalse);
+    await repository.toggle('idli');
+    expect(await repository.isFavorite('idli'), isTrue);
+    await repository.toggle('idli');
+    expect(await repository.isFavorite('idli'), isFalse);
   });
 }
