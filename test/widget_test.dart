@@ -11,12 +11,14 @@ import 'package:child_meal_planner/data/models/food_category.dart';
 import 'package:child_meal_planner/data/models/food.dart';
 import 'package:child_meal_planner/data/models/breakfast_recipe.dart';
 import 'package:child_meal_planner/data/models/lunch_recipe.dart';
+import 'package:child_meal_planner/data/models/dinner_recipe.dart';
 import 'package:child_meal_planner/data/repositories/auth_repository.dart';
 import 'package:child_meal_planner/data/repositories/child_profile_repository.dart';
 import 'package:child_meal_planner/data/repositories/growth_repository.dart';
 import 'package:child_meal_planner/data/repositories/food_database.dart';
 import 'package:child_meal_planner/data/repositories/indian_breakfast_database.dart';
 import 'package:child_meal_planner/data/repositories/indian_lunch_database.dart';
+import 'package:child_meal_planner/data/repositories/indian_dinner_database.dart';
 import 'package:child_meal_planner/data/repositories/onboarding_repository.dart';
 import 'package:child_meal_planner/features/auth/auth_screen.dart';
 import 'package:child_meal_planner/features/home/dashboard_screen.dart';
@@ -428,5 +430,48 @@ void main() {
     expect(restored.name, original.name);
     expect(restored.ingredients, original.ingredients);
     expect(restored.instructions, original.instructions);
+  });
+
+  test('Indian dinner database contains at least 20 recipes', () {
+    expect(IndianDinnerDatabase.recipes.length, greaterThanOrEqualTo(20));
+  });
+
+  test(
+    'Indian dinner database includes vegetarian and non-vegetarian choices',
+    () {
+      const database = IndianDinnerDatabase();
+      expect(database.byType(DinnerType.vegetarian), isNotEmpty);
+      expect(database.byType(DinnerType.nonVegetarian), isNotEmpty);
+      expect(database.findById('palak-paneer')!.type, DinnerType.vegetarian);
+      expect(
+        database.findById('chicken-curry')!.type,
+        DinnerType.nonVegetarian,
+      );
+    },
+  );
+
+  test('dinner recipes include ingredients instructions and allergens', () {
+    const database = IndianDinnerDatabase();
+    final paneer = database.findById('palak-paneer')!;
+    final chicken = database.findById('chicken-curry')!;
+
+    expect(paneer.ingredients, isNotEmpty);
+    expect(paneer.instructions, isNotEmpty);
+    expect(paneer.allergens, contains(Allergen.milk));
+    expect(chicken.ingredients, isNotEmpty);
+    expect(chicken.instructions, isNotEmpty);
+    expect(chicken.allergens, isEmpty);
+  });
+
+  test('dinner recipe JSON round trip preserves allergen information', () {
+    const database = IndianDinnerDatabase();
+    final original = database.findById('fish-curry')!;
+    final restored = DinnerRecipe.fromJson(original.toJson());
+
+    expect(restored.name, original.name);
+    expect(restored.type, original.type);
+    expect(restored.ingredients, original.ingredients);
+    expect(restored.instructions, original.instructions);
+    expect(restored.allergens, contains(Allergen.fish));
   });
 }
