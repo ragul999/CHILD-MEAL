@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../data/models/child_profile.dart';
 import '../../data/repositories/child_profile_repository.dart';
 import '../../data/repositories/growth_repository.dart';
+import '../allergy/allergy_management_screen.dart';
 import '../growth/growth_screen.dart';
 import 'age_suggestions_screen.dart';
 import 'widgets/child_profile_editor.dart';
@@ -85,6 +86,24 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
     }
   }
 
+  Future<void> _manageAllergies(ChildProfile profile) async {
+    final updated = await Navigator.of(context).push<ChildProfile>(
+      MaterialPageRoute(
+        builder: (_) => AllergyManagementScreen(
+          profile: profile,
+          repository: widget.repository,
+        ),
+      ),
+    );
+    if (updated != null) {
+      setState(
+        () => _profiles = _profiles
+            .map((item) => item.id == updated.id ? updated : item)
+            .toList(),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -148,6 +167,11 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                         trailing: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
+                            IconButton(
+                              tooltip: 'Manage allergies',
+                              onPressed: () => _manageAllergies(profile),
+                              icon: const Icon(Icons.warning_amber_outlined),
+                            ),
                             IconButton(
                               tooltip: 'Age-based food suggestions',
                               onPressed: profile.ageCategory == null

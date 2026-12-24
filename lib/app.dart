@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'core/theme/app_theme.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/child_profile_repository.dart';
+import 'data/repositories/food_diary_repository.dart';
 import 'data/repositories/water_repository.dart';
 import 'data/repositories/growth_repository.dart';
 import 'data/repositories/onboarding_repository.dart';
@@ -20,6 +21,7 @@ class ChildMealPlannerApp extends StatelessWidget {
     required this.authRepository,
     required this.authenticated,
     required this.childProfileRepository,
+    required this.foodDiaryRepository,
     required this.waterRepository,
     required this.growthRepository,
     super.key,
@@ -31,6 +33,7 @@ class ChildMealPlannerApp extends StatelessWidget {
   final AuthRepository authRepository;
   final bool authenticated;
   final ChildProfileRepository childProfileRepository;
+  final FoodDiaryRepository foodDiaryRepository;
   final WaterRepository waterRepository;
   final GrowthRepository growthRepository;
 
@@ -49,6 +52,7 @@ class ChildMealPlannerApp extends StatelessWidget {
         authRepository: authRepository,
         authenticated: authenticated,
         childProfileRepository: childProfileRepository,
+        foodDiaryRepository: foodDiaryRepository,
         waterRepository: waterRepository,
         growthRepository: growthRepository,
       ),
@@ -64,6 +68,7 @@ class _AppEntry extends StatefulWidget {
     required this.authRepository,
     required this.authenticated,
     required this.childProfileRepository,
+    required this.foodDiaryRepository,
     required this.waterRepository,
     required this.growthRepository,
   });
@@ -74,6 +79,7 @@ class _AppEntry extends StatefulWidget {
   final AuthRepository authRepository;
   final bool authenticated;
   final ChildProfileRepository childProfileRepository;
+  final FoodDiaryRepository foodDiaryRepository;
   final WaterRepository waterRepository;
   final GrowthRepository growthRepository;
 
@@ -121,6 +127,7 @@ class _AppEntryState extends State<_AppEntry> {
         controller: widget.controller,
         onLogout: _logout,
         childProfileRepository: widget.childProfileRepository,
+        foodDiaryRepository: widget.foodDiaryRepository,
         waterRepository: widget.waterRepository,
         growthRepository: widget.growthRepository,
       ),

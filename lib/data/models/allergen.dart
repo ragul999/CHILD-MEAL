@@ -1,8 +1,8 @@
 enum Allergen {
   milk('Milk'),
   egg('Egg'),
-  peanut('Peanut'),
-  treeNut('Tree nut'),
+  peanut('Peanuts'),
+  treeNut('Tree nuts'),
   soy('Soy'),
   wheat('Wheat'),
   fish('Fish'),

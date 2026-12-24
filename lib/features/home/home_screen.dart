@@ -3,10 +3,13 @@ import 'package:flutter/material.dart';
 import '../../data/models/meal.dart';
 import '../../data/repositories/child_profile_repository.dart';
 import '../../data/repositories/growth_repository.dart';
+import '../../data/repositories/food_diary_repository.dart';
+import '../../data/repositories/shopping_list_repository.dart';
 import '../../data/repositories/water_repository.dart';
 import '../meal_plan/meal_plan_controller.dart';
 import '../meal_plan/widgets/add_meal_sheet.dart';
 import '../profiles/profiles_screen.dart';
+import '../diary/food_diary_screen.dart';
 import '../hydration/hydration_screen.dart';
 import 'ideas_screen.dart';
 import '../shopping/shopping_screen.dart';
@@ -20,6 +23,7 @@ class HomeScreen extends StatefulWidget {
     required this.onLogout,
     required this.childProfileRepository,
     required this.growthRepository,
+    required this.foodDiaryRepository,
     required this.waterRepository,
     super.key,
   });
@@ -28,6 +32,7 @@ class HomeScreen extends StatefulWidget {
   final VoidCallback onLogout;
   final ChildProfileRepository childProfileRepository;
   final GrowthRepository growthRepository;
+  final FoodDiaryRepository foodDiaryRepository;
   final WaterRepository waterRepository;
 
   @override
@@ -60,6 +65,7 @@ class _HomeScreenState extends State<HomeScreen> {
           'Ideas',
           'Hydration',
           'Shopping',
+          'Diary',
           'Profile',
         ];
 
@@ -106,7 +112,13 @@ class _HomeScreenState extends State<HomeScreen> {
                             profileRepository: widget.childProfileRepository,
                           ),
                           HydrationScreen(repository: widget.waterRepository),
-                          const ShoppingScreen(),
+                          ShoppingScreen(
+                            controller: controller,
+                            repository: const ShoppingListRepository(),
+                          ),
+                          FoodDiaryScreen(
+                            repository: widget.foodDiaryRepository,
+                          ),
                           ProfilesScreen(
                             repository: widget.childProfileRepository,
                             growthRepository: widget.growthRepository,
@@ -158,6 +170,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 icon: Icon(Icons.shopping_cart_outlined),
                 selectedIcon: Icon(Icons.shopping_cart),
                 label: 'Shopping',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.book_outlined),
+                selectedIcon: Icon(Icons.book),
+                label: 'Diary',
               ),
               NavigationDestination(
                 icon: Icon(Icons.people_outline),

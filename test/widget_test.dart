@@ -17,6 +17,8 @@ import 'package:child_meal_planner/data/models/snack_recipe.dart';
 import 'package:child_meal_planner/data/models/recipe_detail.dart';
 import 'package:child_meal_planner/data/models/nutrition_information.dart';
 import 'package:child_meal_planner/data/models/daily_nutrition.dart';
+import 'package:child_meal_planner/data/models/food_diary_entry.dart';
+import 'package:child_meal_planner/data/models/grocery_item.dart';
 import 'package:child_meal_planner/data/repositories/auth_repository.dart';
 import 'package:child_meal_planner/data/repositories/child_profile_repository.dart';
 import 'package:child_meal_planner/data/repositories/meal_plan_repository.dart';
@@ -29,10 +31,14 @@ import 'package:child_meal_planner/data/repositories/healthy_snack_database.dart
 import 'package:child_meal_planner/data/repositories/favorites_repository.dart';
 import 'package:child_meal_planner/data/repositories/nutrition_estimator.dart';
 import 'package:child_meal_planner/data/repositories/water_repository.dart';
+import 'package:child_meal_planner/data/repositories/food_diary_repository.dart';
+import 'package:child_meal_planner/data/repositories/grocery_list_generator.dart';
+import 'package:child_meal_planner/data/repositories/shopping_list_repository.dart';
 import 'package:child_meal_planner/data/repositories/smart_suggestion_repository.dart';
 import 'package:child_meal_planner/data/repositories/onboarding_repository.dart';
 import 'package:child_meal_planner/features/auth/auth_screen.dart';
 import 'package:child_meal_planner/features/home/dashboard_screen.dart';
+import 'package:child_meal_planner/features/allergy/allergy_filter.dart';
 import 'package:child_meal_planner/features/onboarding/onboarding_screen.dart';
 import 'package:child_meal_planner/features/splash/splash_screen.dart';
 import 'package:flutter/material.dart';
@@ -771,5 +777,134 @@ void main() {
     expect(await repository.loadTarget(), 1200);
     await repository.saveTarget(1500);
     expect(await repository.loadTarget(), 1500);
+  });
+
+  test('food diary persists add edit and delete', () async {
+    sqfliteFfiInit();
+    final database = await databaseFactoryFfi.openDatabase(
+      inMemoryDatabasePath,
+    );
+    final repository = FoodDiaryRepository(database: database);
+    await repository.ensureSchema(database);
+    final entry = FoodDiaryEntry(
+      id: 0,
+      title: 'Apple oats',
+      quantity: '1 bowl',
+      mealType: MealType.breakfast,
+      consumedAt: DateTime(2026, 12, 24, 8, 30),
+      notes: 'Finished the full bowl',
+    );
+
+    final created = await repository.addEntry(entry);
+    expect((await repository.loadEntries()).single.title, 'Apple oats');
+
+    final edited = created.copyWith(
+      quantity: '3/4 bowl',
+      notes: 'Left a little',
+    );
+    await repository.updateEntry(edited);
+    final loaded = await repository.loadEntries();
+    expect(loaded.single.quantity, '3/4 bowl');
+    expect(loaded.single.notes, 'Left a little');
+
+    await repository.deleteEntry(edited.id);
+    expect(await repository.loadEntries(), isEmpty);
+    await database.close();
+  });
+
+  test('allergy filter excludes matching recipes and lists warnings', () {
+    const filter = AllergyFilter();
+    const suggestions = SmartSuggestionRepository();
+    final allergies = {Allergen.milk, Allergen.egg};
+    final matching = filter.matchingRecipes(
+      suggestions.allSuggestions,
+      allergies,
+      (recipe) => recipe.allergens,
+    );
+    final safe = filter.safeRecipes(
+      suggestions.allSuggestions,
+      allergies,
+      (recipe) => recipe.allergens,
+    );
+
+    expect(
+      matching.every(
+        (recipe) =>
+            recipe.allergens.contains(Allergen.milk) ||
+            recipe.allergens.contains(Allergen.egg),
+      ),
+      isTrue,
+    );
+    expect(
+      safe.every(
+        (recipe) =>
+            !recipe.allergens.contains(Allergen.milk) &&
+            !recipe.allergens.contains(Allergen.egg),
+      ),
+      isTrue,
+    );
+    expect(
+      AllergyFilter.managedAllergens.map((allergen) => allergen.label),
+      containsAll([
+        'Milk',
+        'Peanuts',
+        'Tree nuts',
+        'Egg',
+        'Soy',
+        'Wheat',
+        'Fish',
+        'Shellfish',
+      ]),
+    );
+  });
+
+  test('grocery generator groups weekly ingredients and deduplicates', () {
+    const generator = GroceryListGenerator();
+    final items = generator.generate([
+      Meal(
+        id: 'one',
+        title: 'Breakfast',
+        notes: '',
+        type: MealType.breakfast,
+        date: DateTime(2026, 12, 21),
+        prepMinutes: 10,
+        ingredients: const ['Apple', 'Rolled oats', 'Milk'],
+      ),
+      Meal(
+        id: 'two',
+        title: 'Lunch',
+        notes: '',
+        type: MealType.lunch,
+        date: DateTime(2026, 12, 22),
+        prepMinutes: 15,
+        ingredients: const ['Apple', 'Chicken', 'Carrot'],
+      ),
+    ]);
+
+    expect(items.map((item) => item.id), contains('apple'));
+    expect(items.where((item) => item.id == 'apple'), hasLength(1));
+    expect(
+      items.firstWhere((item) => item.id == 'apple').category,
+      GroceryCategory.fruits,
+    );
+    expect(
+      items.firstWhere((item) => item.id == 'chicken').category,
+      GroceryCategory.protein,
+    );
+    expect(
+      items.firstWhere((item) => item.id == 'milk').category,
+      GroceryCategory.dairy,
+    );
+  });
+
+  test('shopping checked items persist locally', () async {
+    SharedPreferences.setMockInitialValues({});
+    const repository = ShoppingListRepository();
+
+    expect(await repository.loadChecked(), isEmpty);
+    await repository.toggle('apple');
+    expect(await repository.loadChecked(), contains('apple'));
+    await repository.toggle('apple');
+    expect(await repository.loadChecked(), isEmpty);
   });
 }

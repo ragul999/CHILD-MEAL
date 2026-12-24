@@ -7,6 +7,8 @@ import '../models/age_category.dart';
 class SmartSuggestionRepository {
   const SmartSuggestionRepository();
 
+  List<MealSuggestion> get allSuggestions => List.unmodifiable(_suggestions);
+
   static const _suggestions = <MealSuggestion>[
     MealSuggestion(
       id: 'soft-oats',
