@@ -2,7 +2,10 @@ import 'package:child_meal_planner/core/theme/app_colors.dart';
 import 'package:child_meal_planner/core/theme/app_theme.dart';
 import 'package:child_meal_planner/core/widgets/app_button.dart';
 import 'package:child_meal_planner/core/widgets/app_card.dart';
+import 'package:child_meal_planner/core/widgets/healthy_food_illustration.dart';
 import 'package:child_meal_planner/data/models/meal.dart';
+import 'package:child_meal_planner/features/onboarding/onboarding_screen.dart';
+import 'package:child_meal_planner/features/splash/splash_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -62,5 +65,44 @@ void main() {
     expect(find.byType(FilledButton), findsOneWidget);
     await tester.tap(find.byType(FilledButton));
     expect(pressed, isTrue);
+  });
+
+  testWidgets('splash shows logo, tagline and completes', (tester) async {
+    var completed = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: SplashScreen(onComplete: () => completed = true),
+      ),
+    );
+
+    expect(find.text('Child Meal Planner'), findsOneWidget);
+    expect(find.text('Healthy Food, Happy Growth'), findsOneWidget);
+    expect(find.byType(HealthyFoodIllustration), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 2300));
+    expect(completed, isTrue);
+  });
+
+  testWidgets('onboarding advances and finishes', (tester) async {
+    var finished = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: OnboardingScreen(onFinished: () => finished = true),
+      ),
+    );
+
+    expect(find.text('Plan nourishing meals'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Make every day easier'), findsOneWidget);
+
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Grow healthy habits'), findsOneWidget);
+
+    await tester.tap(find.text('Start planning'));
+    expect(finished, isTrue);
   });
 }
