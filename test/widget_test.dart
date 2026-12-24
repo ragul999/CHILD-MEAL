@@ -3,6 +3,7 @@ import 'package:child_meal_planner/core/theme/app_theme.dart';
 import 'package:child_meal_planner/core/widgets/app_button.dart';
 import 'package:child_meal_planner/core/widgets/app_card.dart';
 import 'package:child_meal_planner/core/widgets/healthy_food_illustration.dart';
+import 'package:child_meal_planner/core/widgets/balanced_food_plate.dart';
 import 'package:child_meal_planner/data/models/meal.dart';
 import 'package:child_meal_planner/data/models/child_profile.dart';
 import 'package:child_meal_planner/data/models/age_category.dart';
@@ -718,5 +719,31 @@ void main() {
     expect(total.carbohydrateGrams, 15);
     expect(total.fatGrams, 3);
     expect(total.fiberGrams, 4);
+  });
+
+  testWidgets('balanced food plate displays and selects all groups', (
+    tester,
+  ) async {
+    FoodPlateGroup? selected;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Scaffold(
+          body: BalancedFoodPlate(onGroupSelected: (group) => selected = group),
+        ),
+      ),
+    );
+
+    expect(find.text('Fruits'), findsOneWidget);
+    expect(find.text('Vegetables'), findsOneWidget);
+    expect(find.text('Grains'), findsOneWidget);
+    expect(find.text('Protein'), findsOneWidget);
+    expect(find.text('Dairy or alternatives'), findsOneWidget);
+
+    await tester.ensureVisible(find.widgetWithText(FilterChip, 'Protein'));
+    await tester.tap(find.widgetWithText(FilterChip, 'Protein'));
+    await tester.pump();
+    expect(selected, FoodPlateGroup.protein);
+    expect(find.text('Protein'), findsWidgets);
   });
 }

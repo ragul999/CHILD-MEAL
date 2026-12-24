@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/models/child_profile.dart';
 import '../../data/models/meal.dart';
+import '../../core/widgets/balanced_food_plate.dart';
 import '../../data/repositories/child_profile_repository.dart';
 import '../../data/repositories/nutrition_estimator.dart';
 import '../meal_plan/meal_plan_controller.dart';
@@ -136,6 +137,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         const SizedBox(height: 20),
         NutritionDashboard(nutrition: nutrition),
+        const SizedBox(height: 20),
+        Text(
+          'Balanced food plate',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 10),
+        const Card(
+          child: Padding(
+            padding: EdgeInsets.all(18),
+            child: BalancedFoodPlate(),
+          ),
+        ),
         const SizedBox(height: 20),
         Text('Healthy tips', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 10),
